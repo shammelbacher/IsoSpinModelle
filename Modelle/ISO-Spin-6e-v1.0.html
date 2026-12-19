@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ISO Spin 6e · Version 1.0</title>
+<meta name="claude:search" content="Gespeicherter Stand Version 1.0 des drehbaren 3D-Modells eines Karussell-Racks mit sechs Ebenen: je zehn keilförmige Sektorkäfige mit Mäusen, Gitterdeckel, Einstreu und Tränkenippel sitzen rund um eine zentrale Versorgungssäule auf einem Teller mit Speichenrad. Darunter auf dem Rotor ein mitdrehender Trinkwasserkreislauf mit Ringsegment-Tank, Filter, UV-Einheit und Pumpe. Glovebox mit einem großen Paar Handschuheingriffe mit Ärmeln, Workboard auf Ebene 4, Hub in ganzen Ebenen, ein- und ausblendbare Bauteile und Beschriftungen.">
+<style>
+  :root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+    --bg:#f6f5f0; --fg:#1f1f1c; --muted:#6b6a64; --panel:#ffffffd9; --line:#d6d4cc;
+    --huelse:#7c74d8; --teller:#2fa884; --rohr:#8d8b84; --flansch:#e0a43a; --behaelter:#5fb1e8; --wasser:#2f7fdc; --ruecklauf:#22b8c9; --klappe:#d85a30; --dorn:#5a3fc9; --stab:#9a97a8; --einstreu:#f0cf62; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#15151a; --fg:#ecebe6; --muted:#a3a29b; --panel:#1f1f26d9; --line:#3a3a44; } }
+  :root[data-theme="dark"] { --bg:#15151a; --fg:#ecebe6; --muted:#a3a29b; --panel:#1f1f26d9; --line:#3a3a44; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  html,body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; overflow:hidden; }
+  #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #labels { position:fixed; inset:0; pointer-events:none; }
+  .lb { position:absolute; transform:translate(-50%,-100%); font-size:11.5px; line-height:1.25; background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:3px 7px; white-space:nowrap; color:var(--fg); }
+  .lb::after { content:""; position:absolute; left:50%; bottom:-7px; width:1px; height:6px; background:var(--muted); }
+  .lb small { display:block; color:var(--muted); font-size:10.5px; }
+  .title { position:fixed; top:calc(10px + env(safe-area-inset-top,0px)); left:12px; right:12px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-size:15px; font-weight:600; backdrop-filter:blur(8px); }
+  .title.hidden { display:none; }
+  .title small { display:block; font-weight:400; color:var(--muted); font-size:12px; margin-top:2px; }
+  .panel { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); background:var(--panel); backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; max-height:42vh; overflow:auto; }
+  .panel.collapsed { padding:6px 10px; overflow:visible; }
+  .panel.collapsed .body { display:none; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .head b { font-size:12px; color:var(--muted); font-weight:500; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
+  .row span { font-size:11.5px; color:var(--muted); align-self:center; margin-right:2px; }
+  button { font:inherit; font-size:12px; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--fg); cursor:pointer; min-height:32px; }
+  button.on { background:var(--fg); color:var(--bg); }
+  button:disabled { opacity:0.38; cursor:default; }
+  button:focus-visible { outline:2px solid var(--wasser); outline-offset:2px; }
+  .legend { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:4px 14px; margin-top:6px; }
+  .legend div { display:flex; align-items:flex-start; gap:6px; color:var(--muted); font-size:12px; }
+  .sw { width:12px; height:12px; border-radius:3px; flex:none; margin-top:2px; }
+  input[type=range] { width:100%; max-width:320px; }
+  label { color:var(--muted); font-size:12px; display:block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels" style="display:none"></div>
+<div class="title" id="titel">ISO Spin 6e · Version 1.0 · sechs Ebenen mit je 10 Sektorkäfigen (3D)<small>Käfighöhe 13 cm, 3 cm Rohr zwischen Hülse und nächster Ebene, Ebenenabstand ≈ 24,7 cm · Ebenen 2 bis 6 sind vollständige Duplikate von Ebene 1 · Workboard auf Höhe der Ebene 4 (≈ 128 cm über dem Boden), die Öffnung zur Hülle reicht über drei Ebenen (4 bis 6), Ebenen 3, 2, 1 kommen per Hub um 1 bis 3 Ebenen ans Workboard · Käfige als 36°-Keile rund um Hülse und Versorgungssäule · Trinkwasserkreislauf sitzt auf dem Rotor und dreht mit (Tank, Filter, UV, Pumpe), nur Strom über Schleifring · Ziehen: drehen · zwei Finger: verschieben und zoomen · Rad: zoomen · Rechtsklick- oder Shift-Ziehen: verschieben · „Gesamt“ zentriert wieder · Modellmaßstab 0,56, Kreislauf-Aggregate schematisch · transparente Isolatorhülle mit Luftführung (schematisch) · Antriebe und Stromversorgung im geschlossenen Sockel · Glovebox mit Workboard für 3 Käfige und Mitarbeiter an der Hülle</small></div>
+<div class="panel" id="panel">
+  <div class="head"><b>Steuerung und Legende</b><button id="bPanel">Ausblenden</button></div>
+  <div class="body">
+  <div class="row"><span>Bauteile</span>
+    <button id="bKaefig" class="on">Käfige</button>
+    <button id="bDeckel" class="on">Gitterdeckel</button>
+    <button id="bMaus" class="on">Mäuse</button>
+    <button id="bHuelse" class="on">Hülse</button>
+    <button id="bTeller" class="on">Modul Teller</button>
+    <button id="bUnter" class="on">Modul Unterdeckel</button>
+    <button id="bLEDm" class="on">LED-Module</button>
+    <button id="bKabel" class="on">Elektrokabel</button>
+    <button id="bRad" class="on">Modul Speichenrad</button>
+    <button id="bKreis" class="on">Wasserkreislauf</button>
+    <button id="bIsoH" class="on">Isolatorhülle</button>
+    <button id="bSockel" class="on">Sockel</button>
+    <button id="bGB" class="on">Glovebox</button>
+    <button id="bMensch" class="on">Mitarbeiter</button>
+    <button id="bLabels">Beschriftungen</button>
+    <button id="bTitel" class="on">Überschrift</button>
+  </div>
+  <div class="row"><span>Aktionen</span>
+    <button id="bDrehCW" style="min-width:11.5em" aria-label="Karussell im Uhrzeigersinn drehen (von oben gesehen)">↻ Im Uhrzeigersinn</button>
+    <button id="bDrehCCW" style="min-width:14em" aria-label="Karussell gegen den Uhrzeigersinn drehen (von oben gesehen)">↺ Gegen den Uhrzeigersinn</button>
+    <button id="bDock">Vorderen Käfig abziehen</button>
+    <button id="bFlow">Wasser fließt</button>
+    <button id="bLED" class="on">LEDs leuchten</button>
+    <button id="bTrenn">Module auseinanderziehen</button>
+    <button id="bLuft">Luft strömt</button>
+    <button id="bFrei">Freie Sicht</button>
+    <button id="bHeben">▲ Heben</button>
+    <button id="bSenken">▼ Senken</button>
+  </div>
+  <div class="row"><span>Glovebox</span>
+    <button id="bHolen">Käfig holen</button>
+    <button id="bZurueck">Käfig zurückschieben</button>
+    <button id="bAlt">In alte Position zurückschieben</button>
+    <button id="bLinks">◀ Nach links</button>
+    <button id="bRechts">Nach rechts ▶</button>
+    <span id="gbInfo"></span>
+  </div>
+  <div class="row"><span>Ansichten</span>
+    <button id="vGesamt">Gesamt</button>
+    <button id="vKaefig">In den Käfig</button>
+    <button id="vSaeule">Versorgungssäule</button>
+    <button id="vKreis">Kreislauf</button>
+    <button id="vKabel">Kabelweg</button>
+    <button id="vUeber">Übergang Abwasser → Reinwasser</button>
+    <button id="vLuft">Luftstrom</button>
+    <button id="vGB">Glovebox</button>
+  </div>
+  <label for="op">Transparenz Hülse</label>
+  <input id="op" type="range" min="0.15" max="1" step="0.05" value="0.45">
+  <label for="hub">Hub des Zylinders: Ebene auf Workboard-Höhe (links Ebene 4, rechts Ebene 1)</label>
+  <input id="hub" type="range" min="0" max="3" step="1" value="0">
+  <div class="legend">
+    <div><span class="sw" style="background:var(--behaelter)"></span>Sektorkäfig als 36°-Keil: konkave Schmalseite an der Hülse, gewölbte Breitseite mit HEPA-Feld, ragt als Griffkante über den Tellerrand</div>
+    <div><span class="sw" style="background:#9aa0a6"></span>Gitterdeckel, offen für die Zuluft</div>
+    <div><span class="sw" style="background:var(--einstreu)"></span>Einstreu; rotes Häuschen als Rückzugsort</div>
+    <div><span class="sw" style="background:#b8bcc2"></span>Tränkenippel: Abgang aus dem Ringkanal durch die Rückwand bis zu einem Ventil (rot) direkt an der Käfigwand, dahinter ein kurzer, nach unten geneigter Nippel; das Ventil öffnet nur, wenn eine Maus am Nippel saugt, sonst ist der Nippel trocken und es kann kein Wasser in den Käfig gelangen; Wasser zirkuliert im Ring</div>
+    <div><span class="sw" style="background:var(--huelse)"></span>Hülse (Verteilerstück) mit einem horizontalen Ringkanal knapp über den Rückschlagklappen, 10 Federventilen und 10 Abluftklappen</div>
+    <div><span class="sw" style="background:var(--klappe)"></span>Klappen: Abluftklappe in der Hülse, Durchgangsklappe mit HEPA im Klappenmodul des Käfigs</div>
+    <div><span class="sw" style="background:var(--dorn)"></span>Dorn: drückt beim Andocken die Abluftklappe der Hülse auf</div>
+    <div><span class="sw" style="background:var(--teller)"></span>Modul Teller (eigenes Bauteil, liegt lose auf dem Speichenrad) aus 10 getrennten Tiefzieh-Sektoren, unten geschlossen durch das Modul Unterdeckel; schmale Fugen an den Grenzen, auch Außenrand und Kragen je Sektor geteilt) mit Mulde; an jeder Sektorgrenze ein kleiner Wulst (dunkel) unter der überlappenden Haube des Nachbarsektors (halbtransparent), so halten die Sektoren zusammen; Kragen in der Hülse</div>
+    <div><span class="sw" style="background:#5cc9a4"></span>Modul Unterdeckel (eigenes Bauteil, transparent): 10 Deckel, je einer pro Tellersektor, mit Seitenwänden an den Sektorgrenzen; bildet mit dem Teller einen Hohlraum, an der Breitseite geschlossen, an der Schmalseite zur Säule offen</div>
+    <div><span class="sw" style="background:#fff1d6;box-shadow:0 0 6px #ffd27a"></span>LED-Module im Hohlraum, auf dem Unterdeckel: Platine mit gleichmäßig verteilten LEDs in Weiß, Blau, Grün und Rot, leuchten durch den transparenten Unterdeckel nach unten; „LEDs leuchten / aus“ schaltet sie</div>
+    <div><span class="sw" style="background:#1b1b1b"></span>Elektrokabel: LED-Treiber (fest) → Schleifring unter dem Rotor (versorgt auch die Pumpe) → Kabelstrang im Rohr der Versorgungssäule nach oben → in jeder Ebene ein Verteilring unter dem Teller → je ein zweiadriger Abgang (rot/schwarz) durch die offene Schmalseite, hoch über die Platine und von oben in den Stecker des LED-Moduls; „Kabelweg“ macht das Rohr durchsichtig</div>
+    <div><span class="sw" style="background:var(--flansch)"></span>Modul Speichenrad (eigenes Bauteil, steckt auf dem unteren Rohr): Nabe, 10 lange Speichen genau unter den Sektorgrenzen bis an den Außenrand des Tellers, dort durch ein äußeres Rad abgeschlossen; zusätzlich Ring in der Sektormitte</div>
+    <div><span class="sw" style="background:#ff9a1f"></span>Übergang Abwasser → Reinwasser (orange, pulsierend): Ausgang der UV-Einheit auf der Rotorplattform; davor türkis = gebrauchtes Wasser, danach blau = keimfreies Trinkwasser</div>
+    <div><span class="sw" style="background:var(--wasser)"></span>Reinwasser (blau) ab UV-Einheit → Pumpe → Steigleitung im Stab (zentrale Versorgungsleitung der Tierversion, keine getrennten Zu- und Ablaufrohre je Käfig) → Eintritt in den Ringkanal → beide Ringhälften an den 10 Tränken vorbei</div>
+    <div><span class="sw" style="background:var(--ruecklauf)"></span>Gebrauchtes Wasser (türkis): Austritt gegenüber aus dem Ringkanal → Fallleitung im Stab → Tank → Filter → bis in die UV-Einheit; alles dreht mit, keine Wasser-Drehdurchführung nötig; Nachspeisung über Einfüllstutzen nach Verbrauch</div>
+    <div><span class="sw" style="background:#cfe6f5;border:1px solid #8a96a3"></span>Glovebox (fest an der Hülle, schematisch): Kasten mit hoher schräger Sichtscheibe und einem großen Paar Handschuheingriffe (Ø ≈ 29 cm) in der Mitte, deren trichterförmige Ärmel außen bis an die Schultern des Mitarbeiters und innen bis zum Ellbogen reichen, so dass er über das Workboard bis an die Gleitbahn vor dem Käfig im Rack greift, Gestell bis zum Boden mit Beinfreiheit; in die Isolatorhülle integriert: die Hülle ist am Anschluss über ±35° und über drei Ebenen hoch offen (Ebene 4 bis 6), Boden und Dach der Glovebox laufen trichterförmig bis an die Öffnung, so bilden Isolatorraum und Glovebox einen einzigen Reinraum ohne Schleusentür; eine Gleitbahn führt die Käfige vom Karussell aufs Workboard; Workboard auf Höhe des Käfigbodens der Ebene 4, der untersten Ebene in der Öffnung (Ebenen 3, 2, 1 per Hub um 1, 2, 3 Ebenen), leer, drei Plätze für bis zu 3 Käfige mit Markierung (orange) und je einem RFID-Reader darunter; „Käfig holen“ hält das Karussell an, dreht den nächsten belegten Sektor der Ebene auf Workboard-Höhe (ohne Hub Ebene 4, je Hubstufe eine Ebene tiefer) vor den Übergang und schiebt den Käfig auf den mittleren Platz, die Abluftklappe schließt; „◀ Nach links“ / „Nach rechts ▶“ (aus Sicht des Mitarbeiters) schieben den Käfig zur Seite oder von außen zurück in die Mitte; „Käfig zurückschieben“ dreht den nächsten leeren Sektor vor den Übergang und schiebt den mittleren Käfig hinein; „In alte Position zurückschieben“ dreht und hebt bzw. senkt das Rack automatisch so, dass der mittlere Käfig wieder in den Sektor und die Ebene kommt, aus denen er geholt wurde (nur wenn dieser Platz noch frei ist)</div>
+    <div><span class="sw" style="background:#eef1f4;border:1px solid #8a96a3"></span>Mitarbeiter (schematisch): sitzt auf einem hohen Laborstuhl mit Fußring, Sitzhöhe so eingestellt, dass er die unterste Ebene in der Öffnung (Ebene 4) erreicht und Käfige direkt aufs Workboard stellt, im Kittel mit Mundschutz, Beine unter dem Workboard, beide Arme bis zu den Schultern im Paar Handschuheingriffe</div>
+    <div><span class="sw" style="background:#d4d6d9"></span>Sockel (fest, geschlossen, schematisch Ø ≈ 114 cm wie die Isolatorhülle, ≈ 16 cm hoch, trägt die Hülle): verbirgt Stator, Drehantrieb mit Ritzel am Zahnkranz, Hubantrieb der Hubsäule, Schleifring, Netzteil (230 V → 24 V) und LED-Treiber; Deckplatte mit Bürstendichtung um den Rotor, die Rotorplattform liegt knapp darüber und deckt die Öffnung ab; vorn ein Sichtfenster auf Rotor (orange), Stator (blau), Drehkranzlager, Zahnkranz und Drehantrieb; Lüftungsschlitze seitlich, Netzeingang hinten, grüne Betriebsanzeige; „Sockel“ blendet ihn aus, „Kabelweg“ öffnet ihn</div>
+    <div><span class="sw" style="background:#bfd8ec"></span>Isolatorhülle (fest, transparent): Zylinder um das ganze Karussell; das Karussell dreht darin. Dach mit Zuluft-HEPA-Ringfeld außen und Abluft-HEPA in der Mitte über dem Blower; die Hülle reicht bis auf den oberen Sockelrand, die Deckplatte des Sockels ist ihr Boden; Rotorplattform mit Tank, Filter, UV und Pumpe liegt damit im Isolatorraum, Antriebe und Stromversorgung bleiben im Sockel darunter</div>
+    <div><span class="sw" style="background:#9df2cf"></span>Zuluft (hellgrün): Raumluft → Zuluft-HEPA im Dach → Ringspalt zwischen Hülle und Käfig-Breitseiten nach unten → in jeden Käfig durch das HEPA-Feld der Breitseite und von oben durch den Gitterdeckel</div>
+    <div><span class="sw" style="background:#13a86c"></span>Abluft (dunkelgrün): Käfig → HEPA im Klappenmodul → Abluftklappe der Hülse → Innenraum der Versorgungssäule nach oben → Blower → Abluft-HEPA im Dach → Raum. Der Blower saugt, daher steht der Isolatorraum gegenüber den Käfigen leicht im Überdruck und die Käfige gegenüber der Säule</div>
+  </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+  const css = getComputedStyle(document.documentElement);
+  const col = n => new THREE.Color(css.getPropertyValue(n).trim());
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 800);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 0.9));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(30, 60, 40); scene.add(dl);
+  const dl2 = new THREE.DirectionalLight(0xffffff, 0.3); dl2.position.set(-30, 20, -40); scene.add(dl2);
+
+  const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({color: typeof c === 'string' ? col(c) : c, roughness:0.6, metalness:0.05}, o||{}));
+  const matH = M('--huelse', {transparent:true, opacity:0.45, side:THREE.DoubleSide});
+  const matT = M('--teller', {side:THREE.DoubleSide, roughness:0.5});
+  const matMulde = M(0x1f8f6f, {roughness:0.8, side:THREE.DoubleSide});
+  const matFuge = M(0x063d30, {roughness:0.7});
+  const matWulst = M(0x0a5a46, {roughness:0.5}), matHaube = M(0x2fa884, {roughness:0.4, transparent:true, opacity:0.5, depthWrite:false});
+  const matKr = new THREE.MeshStandardMaterial({color: col('--teller'), emissive: new THREE.Color(0x0b6b4f), emissiveIntensity:0.5, roughness:0.4, side:THREE.DoubleSide});
+  const matR = M('--rohr', {transparent:true, opacity:1}), matF = M('--flansch');
+  const matB = M('--behaelter', {transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false});
+  const matW = M('--wasser', {transparent:true, opacity:0.3, depthWrite:false}), matWt = M('--wasser', {transparent:true, opacity:0.3, depthWrite:false});
+  const matRL = M('--ruecklauf', {transparent:true, opacity:0.3, depthWrite:false}), matRLt = M('--ruecklauf', {transparent:true, opacity:0.3, depthWrite:false});
+  const matK = M('--klappe', {side:THREE.DoubleSide}), matD = M('--dorn');
+  const matS = M('--stab', {transparent:true, opacity:0.35});
+  const matSteel = M(0xc3c7cc, {metalness:0.15, roughness:0.35});
+  const matDark = M(0x55575c, {metalness:0.5, roughness:0.45});
+  const matStreu = M('--einstreu', {roughness:0.95});
+  const matMaus = M(0xf7f4ee, {roughness:0.85}), matRosa = M(0xf2a7b0, {roughness:0.7, side:THREE.DoubleSide}), matAuge = M(0x7a1020);
+  const matHaus = M(0xd94b3a, {transparent:true, opacity:0.55, side:THREE.DoubleSide});
+  const matHepa = M(0xf2f0e6, {roughness:0.9});
+  const matLuft = new THREE.MeshStandardMaterial({color:0x1d9e75, transparent:true, opacity:0.6});
+  const matModul = M('--huelse', {roughness:0.5});
+
+  // Gruppen: gRot dreht sich mit dem Karussell, gFix steht (Stator, Aggregate)
+  const gRot = new THREE.Group(), gFix = new THREE.Group(); scene.add(gRot, gFix);
+  const gHuelse = new THREE.Group(), gTeller = new THREE.Group(), gStab = new THREE.Group(), gKreisRot = new THREE.Group();
+  gRot.add(gHuelse, gTeller, gStab, gKreisRot);
+  const gKreisFix = new THREE.Group(); gFix.add(gKreisFix);
+
+  const tube = (ro, ri, h, mat, y, t0, tl) => {
+    const seg = 64; t0 = t0||0; tl = tl||Math.PI*2;
+    const outer = new THREE.Mesh(new THREE.CylinderGeometry(ro, ro, h, seg, 1, true, t0, tl), mat);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(ri, ri, h, seg, 1, true, t0, tl), mat);
+    const rs = Math.PI/2 - (t0 + tl);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(ri, ro, seg, 1, rs, tl), mat), ring2 = ring.clone();
+    ring.rotation.x = -Math.PI/2; ring.position.y = h/2; ring2.rotation.x = Math.PI/2; ring2.position.y = -h/2;
+    const g = new THREE.Group(); g.add(outer, inner, ring, ring2); g.position.y = y + h/2; return g;
+  };
+  const box = (w,h,d,mat,x,y,z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); return m; };
+  const cyl = (r,h,mat,x,y,z,rotZ) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24), mat); m.position.set(x,y,z); if (rotZ!==undefined) m.rotation.z = rotZ; return m; };
+  const torus = (R, r, mat, y) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, r, 12, 96), mat); m.rotation.x = Math.PI/2; m.position.y = y; return m; };
+  const V = (x,y,z) => new THREE.Vector3(x,y,z);
+  const between = (a, b, r, mat) => { const d = b.clone().sub(a), L = d.length(); const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 16), mat); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0,1,0), d.normalize()); return m; };
+  const pipe = (pts, r, mat, g) => { for (let i=0;i<pts.length-1;i++) g.add(between(pts[i], pts[i+1], r, mat)); for (let i=1;i<pts.length-1;i++){ const s = new THREE.Mesh(new THREE.SphereGeometry(r,12,10), mat); s.position.copy(pts[i]); g.add(s);} };
+  const radialRidge = (th, r0, r1, h, w, mat) => { const rm = (r0+r1)/2; const m = new THREE.Mesh(new THREE.BoxGeometry(r1-r0, h, w), mat); m.position.set(rm*Math.sin(th), 0.3 + h/2, rm*Math.cos(th)); m.rotation.y = th - Math.PI/2; return m; };
+
+  const labels = [];
+  const addLabel = (obj, pos, title, sub, major) => { const d = document.createElement('div'); d.className = 'lb'; d.textContent = title; if (sub){ const s = document.createElement('small'); s.textContent = sub; d.appendChild(s); } document.getElementById('labels').appendChild(d); labels.push({obj, pos, d, major: !!major}); };
+
+  // ---------- Säule: Stab, Rohre, Blower ----------
+  const R_ROHR = 4.5, R_STAB = 1.3;
+  const BH = 13*0.56;                                        // Käfighöhe 13 cm real
+  const HH = 9.1;                                            // Oberkante Hülse über dem Teller (≈ 16 cm real)
+  const SPALT = 3*0.56;                                      // Abstand Hülse oben bis Nabe der nächsten Ebene: 3 cm real
+  const EY = HH + SPALT + 3.08;                              // Ebenenabstand ≈ 24,7 cm real
+  const NE = 6;                                              // Anzahl Ebenen
+  const DV = 7;   // alle Käfigebenen um 7 (≈ 12,5 cm real) näher an die Versorgungsebene auf dem Rotor
+  gStab.add(cyl(R_STAB, 51.6 + (NE-2)*EY - DV, matS, 0, -1.2 + ((NE-2)*EY - DV)/2, 0));   // Steckstab endet im kurzen Rohr über der obersten Ebene
+  const steig = cyl(0.4, 24 + (NE-1)*EY - DV, matW, 0.55, -5.2 + ((NE-1)*EY - DV)/2, 0.5); gStab.add(steig);             // Steigleitung Vorlauf ab Pumpe auf dem Rotor (y −17,2)
+  gStab.add(cyl(0.4, 17.4 + (NE-1)*EY - DV, matRL, -0.55, -1.9 + ((NE-1)*EY - DV)/2, -0.5));          // Fallleitung Rücklauf bis über den Tank
+  gStab.add(between(V(0.55,6.8-DV,0.5), V(8.9,6.8-DV,0.5), 0.3, matW));       // Eintritt in den Ringkanal
+  gStab.add(between(V(-0.55,6.8-DV,-0.5), V(-8.9,6.8-DV,-0.5), 0.3, matRL));   // Austritt gegenüber
+  for (let e=1;e<NE;e++){ const y = 6.8 - DV + e*EY; gStab.add(between(V(0.55,y,0.5), V(8.9,y,0.5), 0.3, matW)); gStab.add(between(V(-0.55,y,-0.5), V(-8.9,y,-0.5), 0.3, matRL)); }   // Ebenen 2..NE: Ein- und Austritt
+  gRot.add(tube(R_ROHR, R_ROHR-0.3, 16.9 - DV, matR, -20));       // Rohr unten (endet in der tiefer liegenden Nabe)
+  // Rohr zwischen den Ebenen: 3 cm frei vom oberen Hülsenrand bis in die Nabe darüber; in der Hülse selbst ist kein Rohr
+  for (let e=0;e<NE-1;e++) gRot.add(tube(R_ROHR, R_ROHR-0.3, EY - 3.1 - HH, matR, HH + e*EY - DV));
+  gRot.add(tube(R_ROHR, R_ROHR-0.3, SPALT, matR, HH + (NE-1)*EY - DV));   // kurzes 3-cm-Rohr über der obersten Ebene, daran schließt das Teleskoprohr an
+  const blower = new THREE.Group(); blower.position.y = 14.4 + (2*NE - 6)*EY - DV; gFix.add(blower);   // Blower fest auf dem Dach der Hülle
+  blower.add(cyl(6.5, 3.2, matDark, 0, 31.6, 0)); blower.add(cyl(5.2, 0.6, matSteel, 0, 33.5, 0));
+  for (let i=0;i<6;i++){ const b = box(4.6, 0.25, 1.0, matSteel, 0, 33.9, 0); b.rotation.y = i*Math.PI/3; b.geometry.translate(2.3,0,0); blower.add(b); }
+  addLabel(blower, V(0,35,0), 'Blower', 'fest auf dem Dach, über das Teleskoprohr angeschlossen', true);
+  addLabel(gRot, V(0,HH+SPALT/2-DV,R_ROHR), 'Rohr zwischen den Ebenen', '3 cm frei zwischen Hülse und Nabe', true);
+  addLabel(gRot, V(0,HH+8+(NE-1)*EY-DV,R_ROHR), 'Zentrale Versorgungssäule', 'Rohr + Stab mit Vorlauf und Rücklauf', true);
+
+  // ---------- Fuß, Stator, Antrieb, Drehdurchführung (fest) ----------
+  const rotorK = cyl(12, 2, M(0xe07b39, {metalness:0.3, roughness:0.4}), 0, -21, 0); gRot.add(rotorK);   // Rotor, kräftig orange
+  addLabel(gRot, V(12.2*Math.sin(0.95), -20.6, 12.2*Math.cos(0.95)), 'Rotor', 'dreht mit dem Zylinder, Zahnkranz am Rand', true);
+  const zk = new THREE.Mesh(new THREE.TorusGeometry(12.3, 0.45, 8, 96), matSteel); zk.rotation.x = Math.PI/2; zk.position.y = -21.6; gRot.add(zk);
+  gRot.add(tube(27, 4.6, 0.6, M(0x4a4c52, {metalness:0.4, roughness:0.5}), -20));   // Rotorplattform trägt den Wasserkreislauf
+  addLabel(gRot, V(Math.sin(0.2)*27, -19.6, Math.cos(0.2)*27), 'Rotorplattform', 'trägt Tank, Filter, UV und Pumpe', true);
+  gFix.add(cyl(13, 2, M(0x3a78b5, {metalness:0.3, roughness:0.4}), 0, -23, 0));   // Stator, kräftig blau
+  gFix.add(torus(12.6, 0.35, matSteel, -22));                                     // Drehkranzlager zwischen Stator und Rotor
+  addLabel(gFix, V(13.2*Math.sin(0.75), -23.4, 13.2*Math.cos(0.75)), 'Stator', 'fest im Sockel, trägt das Drehkranzlager', true);
+  gFix.add(box(5, 4, 5, M(0x3d3f44), 16.5, -24, 0)); gFix.add(cyl(1.4, 1.4, matSteel, 14.2, -21.6, 0)); // Motor + Ritzel (bleibt unter der Deckplatte des Sockels)
+  const dd = cyl(2.2, 3.5, M(0x6b6e75, {metalness:0.5, roughness:0.4}), 0, -25.8, 0); gFix.add(dd);
+  addLabel(gFix, V(0,-28,2.2), 'Schleifring', 'nur Strom für LEDs und Pumpe, das Wasser dreht mit', true);
+  addLabel(gFix, V(17,-22,2.5), 'Antrieb', 'Motor dreht Rotor über Zahnkranz', true);
+  const boden = new THREE.Mesh(new THREE.CircleGeometry(70, 64), new THREE.MeshStandardMaterial({color:0x888780, transparent:true, opacity:0.08})); boden.rotation.x = -Math.PI/2; boden.position.y = -29.6; gFix.add(boden);
+
+  // ---------- Sockel (fest, geschlossen): verbirgt Stator, Drehantrieb, Hubantrieb, Schleifring und Stromversorgung ----------
+  const gSockel = new THREE.Group(); gFix.add(gSockel);
+  const S_R = 32, S_Y0 = -29.6, S_Y1 = -20.5;   // gleicher Radius wie die Isolatorhülle, die darauf steht
+  const matSo = M(0xd4d6d9, {metalness:0.25, roughness:0.45, side:THREE.DoubleSide});
+  const matSoD = M(0x2a2c30, {roughness:0.6});
+  const W0 = 0.3, WL = 1.5;                                                  // Sichtfenster vorn auf Rotor, Stator und Drehantrieb
+  gSockel.add(tube(S_R, S_R - 0.4, S_Y1 - S_Y0, matSo, S_Y0, W0 + WL, Math.PI*2 - WL));
+  gSockel.add(tube(S_R, S_R - 0.4, S_Y1 - S_Y0, M(0xcfe6f5, {transparent:true, opacity:0.12, roughness:0.05, depthWrite:false, side:THREE.DoubleSide}), S_Y0, W0, WL));
+  [W0, W0 + WL].forEach(a => gSockel.add(box(0.6, S_Y1 - S_Y0, 0.6, M(0x9aa0a6, {metalness:0.5}), (S_R - 0.2)*Math.sin(a), (S_Y0 + S_Y1)/2, (S_R - 0.2)*Math.cos(a))));   // Fensterrahmen
+  gSockel.add(tube(S_R, 13.2, 0.3, matSo, S_Y1 - 0.3));                     // Deckplatte, Öffnung nur für den Rotor
+  gSockel.add(torus(13.25, 0.28, matSoD, S_Y1 - 0.12));                    // Bürstendichtung um den Rotor
+  gSockel.add(torus(S_R + 0.15, 0.4, matSoD, S_Y0 + 0.4));                 // Sockelleiste
+  gSockel.add(torus(S_R, 0.22, M(0x9aa0a6, {metalness:0.5}), S_Y1));       // Deckkante
+  for (let i=0;i<9;i++){ const a = 2.2 + i*0.13; const s = box(0.35, 4.2, 0.2, matSoD, (S_R + 0.03)*Math.sin(a), -25.6, (S_R + 0.03)*Math.cos(a)); s.rotation.y = a; gSockel.add(s); }   // Lüftungsschlitze
+  { const a = 2.0; const st = box(0.9, 0.45, 0.12, M(0x3fd07a, {emissive:new THREE.Color(0x3fd07a), emissiveIntensity:0.9}), (S_R + 0.06)*Math.sin(a), -22.2, (S_R + 0.06)*Math.cos(a)); st.rotation.y = a; gSockel.add(st); }   // Betriebsanzeige
+  addLabel(gSockel, V((S_R + 0.5)*Math.sin(1.25), S_Y1 - 1.5, (S_R + 0.5)*Math.cos(1.25)), 'Sockel', 'verbirgt Antriebe und Stromversorgung', true);
+
+  // ---------- Modul Speichenrad (eigenständig, steckt auf dem unteren Rohr) ----------
+  const gRad = new THREE.Group(); gRot.add(gRad);
+  const R_SP = 16.5;
+  gRad.add(tube(7.0, R_ROHR, 0.78, matF, -3.08));
+  gRad.add(tube(R_SP, R_SP - 1.2, 0.78, matF, -3.08));
+  // 10 lange Speichen, genau unter den Sektorgrenzen, von der Nabe bis an die Innenseite des Außenrands (r 27,6)
+  const R_SPE = 27.6;
+  addLabel(gRad, V(Math.sin(1.9)*22, -3.2, Math.cos(1.9)*22), 'Modul Speichenrad', 'Nabe, 10 Speichen, Mittelring, Außenrad');
+  gRad.add(tube(R_SPE, R_SPE - 1.2, 0.78, matF, -3.08));                      // äußeres Rad schließt die Speichen ab
+  for (let i=0;i<10;i++){ const th = i*Math.PI/5; const sp = new THREE.Mesh(new THREE.BoxGeometry(R_SPE - 6.8, 0.78, 1.2), matF); sp.rotation.y = th - Math.PI/2; const rm = (6.8 + R_SPE)/2; sp.position.set(rm*Math.sin(th), -2.69, rm*Math.cos(th)); gRad.add(sp); }
+
+  // ---------- Teller: 10 Sektoren ----------
+  const gUnter = new THREE.Group(); gRot.add(gUnter);   // eigenes Modul: 10 Unterdeckel, je einer pro Tellersektor
+  const matUnter = M(0x9fe3cc, {roughness:0.2, transparent:true, opacity:0.28, depthWrite:false, side:THREE.DoubleSide});   // transparent, LED-Licht scheint durch
+  for (let i=0;i<10;i++){
+    const t0 = i*Math.PI/5;
+    // jeder Sektor ist ein eigenes Teil: schmale Fuge an beiden Grenzen, Stirnflächen dunkel
+    const g = 0.012;
+    gTeller.add(tube(28, 4.95, 0.8, matT, -0.5, t0 + g, Math.PI/5 - 2*g));
+    [t0 + g, t0 + Math.PI/5 - g].forEach(th => { const rm = (28 + 4.95)/2; const c = new THREE.Mesh(new THREE.BoxGeometry(28 - 4.95, 0.8, 0.04), matFuge); c.position.set(rm*Math.sin(th), -0.1, rm*Math.cos(th)); c.rotation.y = th - Math.PI/2; gTeller.add(c); });
+    gTeller.add(tube(27.6, 10.6, 0.06, matMulde, 0.3, t0 + 0.05, Math.PI/5 - 0.10));
+    // Sektorgrenze: kleiner Wulst des einen Sektors, darüber die Haube des Nachbarn (überlappend, hält die Sektoren zusammen)
+    { const a = V(9*Math.sin(t0), 0.3, 9*Math.cos(t0)), b = V(28*Math.sin(t0), 0.3, 28*Math.cos(t0)); gTeller.add(between(a, b, 0.3, matWulst)); gTeller.add(between(a, b, 0.55, matHaube)); }
+    // Sektor als flache Wanne: Außenrand und Innenschürze reichen 1,8 nach unten bis auf das Speichenrad
+    gTeller.add(tube(28, 27.6, 1.8, matT, -2.3, t0 + g, Math.PI/5 - 2*g));    // Außenrand, steht auf dem äußeren Rad
+    // Unterdeckel: schließt den Sektor unten; Hohlraum zwischen Teller und Unterdeckel, an der Breitseite (Außenrand) und an den Sektorgrenzen zu, an der Schmalseite offen
+    { const ud = tube(28, 4.95, 0.3, matUnter, -2.3, t0 + g, Math.PI/5 - 2*g); gUnter.add(ud);
+      [t0 + g, t0 + Math.PI/5 - g].forEach(th => { const r0 = 6.0, r1 = 27.6, rm = (r0 + r1)/2; const w = new THREE.Mesh(new THREE.BoxGeometry(r1 - r0, 1.5, 0.15), matUnter); w.position.set(rm*Math.sin(th), -1.25, rm*Math.cos(th)); w.rotation.y = th - Math.PI/2; gUnter.add(w); }); }
+    gTeller.add(tube(8.8, 8.4, 2.5, matKr, 0.3, t0 + g*2.5, Math.PI/5 - 5*g)); // Kragenstück des Sektors
+  }
+  // ---------- LED-Module im Hohlraum (auf dem Unterdeckel montiert) ----------
+  const gLED = new THREE.Group(); gUnter.add(gLED);
+  const matPCB = M(0x1d3b2e, {roughness:0.7, side:THREE.DoubleSide});
+  const ledPos = [], ledCol = [];
+  const cW = new THREE.Color(0xfff6e0), cB = new THREE.Color(0x3d6bff), cG = new THREE.Color(0x2fe070), cR = new THREE.Color(0xff3030);
+  for (let i=0;i<10;i++){
+    const t0 = i*Math.PI/5;
+    gLED.add(tube(26.8, 7.0, 0.12, matPCB, -1.35, t0 + 0.05, Math.PI/5 - 0.10));          // Platine
+    let n = 0;
+    for (let r = 8.0; r <= 26.0; r += 1.6){
+      const span = Math.PI/5 - 0.12, cnt = Math.max(2, Math.floor(span*r/1.6));
+      for (let j=0;j<cnt;j++){ const a = t0 + 0.06 + span*(j + 0.5)/cnt; ledPos.push([r*Math.sin(a), -1.44, r*Math.cos(a)]); ledCol.push(n%5===4 ? cG : n%4===1 ? cB : n%4===3 ? cR : cW); n++; }
+    }
+  }
+  const matLED = new THREE.MeshBasicMaterial({color:0xffffff});
+  const leds = new THREE.InstancedMesh(new THREE.BoxGeometry(0.46, 0.18, 0.46), matLED, ledPos.length);
+  { const m = new THREE.Matrix4(); ledPos.forEach((p, k) => { m.makeTranslation(p[0], p[1], p[2]); leds.setMatrixAt(k, m); leds.setColorAt(k, ledCol[k]); }); }
+  gLED.add(leds);
+  const matGlow = new THREE.MeshBasicMaterial({color:0xfff1d6, transparent:true, opacity:0.2, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide});
+  const glow = tube(27.2, 6.5, 0.02, matGlow, -2.36); gLED.add(glow);
+  const ledLicht = new THREE.PointLight(0xfff1d6, 0.6, 60); ledLicht.position.set(0, -6, 0); gLED.add(ledLicht);
+  function setLED(on){ matLED.color.set(on ? 0xffffff : 0x2a2a2a); glow.visible = on; ledLicht.visible = on; }
+  // ---------- Elektrokabel: Treiber (fest) → Schleifring in der Drehdurchführung → Strang durch die Säule → Verteilring → 10 LED-Module ----------
+  const matKabel = M(0x1b1b1b, {roughness:0.6}), matKabelR = M(0xc8322a, {roughness:0.6});
+  const gKabelFix = new THREE.Group(), gKabelRot = new THREE.Group(); gFix.add(gKabelFix); gRot.add(gKabelRot);
+  const treiber = box(5, 3, 4, M(0x2b2d33, {metalness:0.3}), 15, -28, -16); gKabelFix.add(treiber);
+  gKabelFix.add(box(0.6, 0.6, 0.1, M(0x3fd07a, {emissive:new THREE.Color(0x3fd07a), emissiveIntensity:0.8}), 13.6, -27.2, -13.95));
+  pipe([V(15, -28, -13.9), V(15, -28.6, -6), V(3, -28.6, -2.6), V(1.6, -27.6, -2.2)], 0.3, matKabelR, gKabelFix);
+  addLabel(treiber, V(0, 2, 0), 'LED-Treiber / Steuerung', 'Strom über Schleifring in den Stapel', true);
+  // Stromversorgung im Sockel: Netzeingang hinten → Netzteil → LED-Treiber, Drehantrieb, Hubantrieb
+  const gStrom = new THREE.Group(); gFix.add(gStrom);
+  const netzteil = box(6, 3.4, 4.2, M(0x9aa0a6, {metalness:0.5, roughness:0.4}), -15, -27.9, -12); gStrom.add(netzteil);
+  for (let i=0;i<5;i++) gStrom.add(box(0.2, 0.1, 3.6, matSoD, -17 + i*1.0, -26.17, -12));   // Kühlrippen
+  addLabel(netzteil, V(0, 2.2, 0), 'Netzteil', '230 V → 24 V für Antriebe, LEDs und Pumpe', true);
+  const hubmotor = new THREE.Group(); hubmotor.position.set(-6, -26, 14); gStrom.add(hubmotor);
+  hubmotor.add(box(4, 4, 4, M(0x3d3f44), 0, 0, 0)); hubmotor.add(between(V(0, 1.6, -1.6), V(5.4, 1.6, -13.6), 0.3, matDark));   // Motor + Riemen zur Hubspindel
+  addLabel(hubmotor, V(0, 2.6, 0), 'Hubantrieb', 'Spindelmotor für die Hubsäule', true);
+  const aN = Math.PI + 0.5, nx = (S_R + 0.25)*Math.sin(aN), nz = (S_R + 0.25)*Math.cos(aN);
+  { const ne = box(2.6, 1.8, 0.6, matSoD, nx, -27.4, nz); ne.rotation.y = aN; gStrom.add(ne); }   // Netzeingang (Kaltgerätebuchse)
+  pipe([V(nx, -27.4, nz), V(1.4*nx, -29.3, 1.4*nz), V(2.2*nx, -29.3, 2.2*nz)], 0.3, matKabel, gStrom);   // Netzkabel nach außen
+  pipe([V(0.93*nx, -27.4, 0.93*nz), V(-18, -27.9, -14.1)], 0.25, matKabel, gStrom);
+  pipe([V(-12, -28.4, -12.5), V(0, -29.2, -16), V(12.5, -28.4, -16)], 0.25, matKabelR, gStrom);       // → LED-Treiber
+  pipe([V(-12, -27.2, -11), V(8, -29.2, -4), V(14, -25, 0)], 0.25, matKabelR, gStrom);                // → Drehantrieb
+  pipe([V(-14, -26.2, -10), V(-9, -28.8, 6), V(-6, -27.5, 12)], 0.25, matKabelR, gStrom);             // → Hubantrieb
+  labels.forEach(l => { if (['Schleifring','LED-Treiber / Steuerung','Netzteil','Hubantrieb'].includes(l.d.firstChild.textContent)) l.inSockel = true; });
+  // Strang im Rohr (zwischen Stab und Rohrwand, r ≈ 2,8), von der Drehdurchführung bis unter den Teller
+  const KX = 2.0, KZ = -2.0, K0 = -24.0, KTOP = -1.4;
+  const strang = new THREE.Group(); gKabelRot.add(strang);
+  const strangA = cyl(0.28, 1, matKabel, KX, 0, KZ), strangB = cyl(0.2, 1, matKabelR, KX + 0.4, 0, KZ - 0.2); strang.add(strangA, strangB);
+  function setStrang(top){ const L = top - K0; [strangA, strangB].forEach(c => { c.scale.y = L; c.position.y = K0 + L/2; }); }
+  setStrang(KTOP + (NE-1)*EY - DV);
+  addLabel(gKabelRot, V(KX, -12, KZ - 0.4), 'LED-Kabelstrang', 'in der Versorgungssäule nach oben');
+  // Verteilring und 10 Abgänge durch die offene Schmalseite des Hohlraums zur Platine (gehören zum LED-Modul)
+  const kr = Math.hypot(KX, KZ);
+  { const t = new THREE.Mesh(new THREE.TorusGeometry(kr, 0.24, 8, 48), matKabel); t.rotation.x = Math.PI/2; t.position.y = KTOP; gLED.add(t); }
+  for (let i=0;i<10;i++){ const a = i*Math.PI/5 + Math.PI/10, ca = Math.sin(a), sa = Math.cos(a);
+    // Abgang: vom Verteilring radial durch die offene Schmalseite, hoch über die Platine und von oben in den Stecker
+    const pa = sa, pb = -ca;   // quer zur Abgangsrichtung: rote und schwarze Ader nebeneinander
+    [[0.17, matKabelR], [-0.17, matKabel]].forEach(([o, mt]) => {
+      const P = (r, y) => V(r*ca + o*pa, y, r*sa + o*pb);
+      pipe([P(kr + 0.2, KTOP), P(6.0, KTOP), P(6.0, -0.9), P(7.75, -0.9), P(7.75, -0.98)], 0.12, mt, gLED); });
+    const st = box(0.9, 0.3, 1.0, M(0xf2f2f2), 8.1*ca, -1.08, 8.1*sa); st.rotation.y = a - Math.PI/2; gLED.add(st);   // Stecker auf der Platinenoberseite
+    const bu = box(0.5, 0.06, 0.9, M(0xc9a227, {metalness:0.5, roughness:0.4}), 8.1*ca, -1.21, 8.1*sa); bu.rotation.y = a - Math.PI/2; gLED.add(bu); } // Buchse/Lötfläche
+  addLabel(gLED, V(Math.sin(2.8)*17, -1.5, Math.cos(2.8)*17), 'LED-Modul', 'im Hohlraum, weiß, blau, grün, rot');
+  addLabel(gUnter, V(Math.sin(2.2)*20, -2.3, Math.cos(2.2)*20), 'Modul Unterdeckel', '10 transparente Deckel, je einer pro Tellersektor');
+  addLabel(gTeller, V(Math.sin(0.62)*28, -2.5, Math.cos(0.62)*28), 'Modul Teller Ø 1 m', '10 Tiefzieh-Sektoren, liegt lose auf dem Speichenrad');
+
+  // ---------- Hülse mit Ringkanal ----------
+  gHuelse.add(tube(10.0, 8.85, 3.2, matH, 0.3));
+  const cageAng = k => k*Math.PI/5 + Math.PI/10;                 // Käfigmitte im Sektor
+  const dornOff = Math.atan2(9.5, 1.75) - Math.PI/2;            // Dorn-Fenster relativ zur Käfigmitte
+  const gapW = 0.12;
+  for (let k=0;k<10;k++){ const a = cageAng(k) + dornOff + gapW; gHuelse.add(tube(9.5, 7.8, 2.6, matH, 3.5, a, Math.PI/5 - 2*gapW)); }
+  gHuelse.add(tube(9.5, 7.8, HH - 1.5 - 6.1, matH, 6.1));
+  gHuelse.add(tube(9.5, 5.0, 1.5, matH, HH - 1.5));
+  const gRingLvl = new THREE.Group(); gRot.add(gRingLvl);
+  gRingLvl.add(torus(8.9, 0.5, matWt, 6.8));                  // einziger Ringkanal, knapp über den Rückschlagklappen (Oberkante 5,9)
+
+  // ---------- Maus ----------
+  const mausGeo = { body:new THREE.SphereGeometry(1,20,14), head:new THREE.SphereGeometry(0.55,16,12), ear:new THREE.CircleGeometry(0.32,16), eye:new THREE.SphereGeometry(0.09,8,6), nose:new THREE.SphereGeometry(0.1,8,6) };
+  function maus(){
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(mausGeo.body, matMaus); b.scale.set(1.5, 0.75, 0.82); g.add(b);
+    const head = new THREE.Group(); head.position.set(1.45, 0.2, 0); g.add(head);
+    const h = new THREE.Mesh(mausGeo.head, matMaus); h.scale.set(1.25, 0.9, 0.9); head.add(h);
+    const n = new THREE.Mesh(mausGeo.nose, matRosa); n.position.set(0.7, -0.05, 0); head.add(n);
+    [-1,1].forEach(s => { const e = new THREE.Mesh(mausGeo.ear, matRosa); e.position.set(-0.1, 0.5, s*0.32); e.rotation.y = Math.PI/2 + s*0.4; head.add(e); const a = new THREE.Mesh(mausGeo.eye, matAuge); a.position.set(0.42, 0.18, s*0.3); head.add(a); });
+    const curve = new THREE.CatmullRomCurve3([V(-1.4,-0.2,0), V(-2.4,-0.55,0.4), V(-3.4,-0.65,-0.2), V(-4.1,-0.6,0.5)]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.07, 6), matRosa));
+    g.userData.head = head; g.scale.setScalar(1.45); return g;
+  }
+  const trinkKaefige = [0, 1, 3, 5, 6, 8];   // in diesen Käfigen trinkt eine Maus am Nippel
+
+  // ---------- 10 Sektorkäfige ----------
+  const rIn = 11.0, rOut = 29.6, bh = BH, by0 = 0.3, tC = Math.PI/2, tH = 17.4*Math.PI/180, bx0 = rIn;
+  const slots = [], cages = [], lids = [], mice = [];
+  const seg = (ro, ri, h, mat, y, t0, tl) => tube(ro, ri, h, mat, y, t0, tl);
+  const radialWall = (th, r0, r1, h, mat, y) => { const rm = (r0+r1)/2; const m = box(r1-r0, h, 0.3, mat, rm*Math.sin(th), y + h/2, rm*Math.cos(th)); m.rotation.y = th - Math.PI/2; return m; };
+  // Gitter des Deckels einmal als Geometrie bauen
+  const gridPts = [];
+  for (let r = rIn + 0.6; r <= rOut - 0.2; r += 1.25){ const n = 24; for (let i=0;i<n;i++){ const a0 = tC - tH + 2*tH*i/n, a1 = tC - tH + 2*tH*(i+1)/n; gridPts.push(r*Math.sin(a0), 0, r*Math.cos(a0), r*Math.sin(a1), 0, r*Math.cos(a1)); } }
+  for (let a = tC - tH + 0.02; a <= tC + tH - 0.01; a += 0.034){ gridPts.push(rIn*Math.sin(a), 0, rIn*Math.cos(a), rOut*Math.sin(a), 0, rOut*Math.cos(a)); }
+  const gridGeo = new THREE.BufferGeometry(); gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts, 3));
+  const gridMat = new THREE.LineBasicMaterial({color:0x8a9097});
+  const flapGeo = new THREE.BoxGeometry(0.15, 2.8, 2.0); flapGeo.translate(0, -1.4, 0);
+  const zN = -2.75;                       // Tränkenabgang neben dem Klappenmodul
+  const NIP = {x:14.6, y:5.6};            // Spitze des kurzen, nach unten geneigten Nippels
+
+  for (let k=0;k<10;k++){
+    const slot = new THREE.Group(); slot.rotation.y = cageAng(k) - Math.PI/2; gRot.add(slot); slots.push(slot);
+    // Hülsenseite: Abluftklappe, Federventilpaar
+    const fl = new THREE.Mesh(flapGeo, matK); fl.position.set(8.0, 5.9, 1.75); gHuelse.add(fl); fl.parent.remove(fl); slot.add(fl); slot.userData.flap = fl;
+    const kv = new THREE.Group(); slot.add(kv); kv.userData.kind = 'kreis';
+    kv.add(between(V(8.9,6.8,zN), V(10.5,6.8,zN), 0.3, matW)); kv.add(cyl(0.55, 0.3, matK, 10.6, 6.8, zN, Math.PI/2));
+    slot.userData.kv = kv;
+
+    // Käfig (bewegt sich beim Abziehen radial)
+    const cage = new THREE.Group(); slot.add(cage); cages.push(cage);
+    cage.add(seg(rOut, rIn, 0.3, matB, by0, tC - tH, 2*tH));                       // Boden
+    cage.add(radialWall(tC - tH, rIn, rOut, bh, matB, by0));
+    cage.add(radialWall(tC + tH, rIn, rOut, bh, matB, by0));
+    const tD = 0.18;
+    cage.add(seg(rIn + 0.3, rIn, bh, matB, by0, tC + tD, tH - tD));
+    cage.add(seg(rIn + 0.3, rIn, bh, matB, by0, tC - tH, tH - tD));
+    cage.add(seg(rIn + 0.3, rIn, bh - 5.8, matB, by0 + 5.8, tC - tD, 2*tD));
+    cage.add(seg(rOut, rOut - 0.3, bh, matB, by0, tC - tH, 2*tH));                  // Breitseite
+    cage.add(seg(rOut + 0.1, rOut - 0.35, 3.6, matHepa, by0 + 1.9, tC - 0.2, 0.4)); // HEPA-Feld
+    cage.add(seg(rOut + 0.4, rOut, 1.0, matB, by0 + bh - 2.2, tC - 0.12, 0.24));      // Griffkante
+    // Einstreu
+    cage.add(seg(rOut - 0.35, rIn + 0.35, 1.1, matStreu, by0 + 0.3, tC - tH + 0.012, 2*tH - 0.024));
+    // Häuschen
+    const haus = new THREE.Group(); haus.position.set(24.5, by0 + 1.4, 2.6); haus.rotation.y = 0.35; cage.add(haus);
+    haus.add(box(4.2, 0.15, 3.2, matHaus, 0, 3.0, 0)); haus.add(box(4.2, 3.0, 0.15, matHaus, 0, 1.5, 1.55)); haus.add(box(4.2, 3.0, 0.15, matHaus, 0, 1.5, -1.55)); haus.add(box(0.15, 3.0, 3.2, matHaus, 2.05, 1.5, 0));
+    // Tränke: Zapfen durch die Rückwand bis zum Ventil direkt an der Käfigwand, dahinter kurzer, nach unten geneigter Nippel
+    cage.add(between(V(10.5,6.8,zN), V(11.4,6.8,zN), 0.26, matSteel));
+    cage.add(cyl(0.46, 0.8, matK, 11.75, 6.8, zN, Math.PI/2));                                   // Ventil an der Käfigwand: öffnet nur, wenn die Maus saugt
+    cage.add(between(V(12.15,6.8,zN), V(NIP.x,NIP.y,zN), 0.2, matSteel));                           // Nippel, kurz und nach unten geneigt
+    { const sp = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 8), matSteel); sp.position.set(NIP.x, NIP.y, zN); cage.add(sp); }
+    // Klappenmodul mit Dorn
+    const mX = bx0 - 0.45, mW = 3.4, mH = 5.8, mY0 = by0 - 0.1;
+    cage.add(box(0.6, 0.5, mW, matModul, mX, mY0 + mH - 0.25, 0)); cage.add(box(0.6, 0.5, mW, matModul, mX, mY0 + 0.25, 0));
+    cage.add(box(0.6, mH, 0.5, matModul, mX, mY0 + mH/2, mW/2 - 0.25)); cage.add(box(0.6, mH, 0.5, matModul, mX, mY0 + mH/2, -mW/2 + 0.25));
+    const kb = box(0.15, mH - 1.0, mW - 1.0, matK, mX + 0.4, mY0 + mH - 0.5, 0); kb.geometry.translate(0, -(mH - 1.0)/2, 0); cage.add(kb);
+    const hp = box(0.3, 2.6, 1.9, matHepa, 0, -1.8, 0); kb.add(hp);
+    cage.add(cyl(0.4, 5.0, matD, bx0 - 2.2, 4.5, 1.75, Math.PI/2));
+    // Gitterdeckel
+    const lid = new THREE.Group(); lid.position.y = by0 + bh; cage.add(lid); lids.push(lid);
+    lid.add(new THREE.LineSegments(gridGeo, gridMat));
+    lid.add(seg(rOut, rOut - 0.4, 0.4, matSteel, -0.2, tC - tH, 2*tH)); lid.add(seg(rIn + 0.4, rIn, 0.4, matSteel, -0.2, tC - tH, 2*tH));
+    lid.add(radialWall(tC - tH, rIn, rOut, 0.4, matSteel, -0.2)); lid.add(radialWall(tC + tH, rIn, rOut, 0.4, matSteel, -0.2));
+
+    // Mäuse: Kinder des Käfigs, sie verlassen ihn nie
+    if (trinkKaefige.includes(k)){ const m1 = maus(); m1.position.set(17.9, 4.1, zN); m1.rotation.order = 'YZX'; m1.rotation.y = Math.PI; m1.rotation.z = 0.45; m1.userData.drink = true; cage.add(m1); mice.push(m1); }
+    slot.userData.dockT = 1; slot.userData.dockTarget = 1;
+  }
+
+  // Beschriftungen am vorderen Käfig (Index 1 zeigt in der Startansicht zur Kamera)
+  const F = 1, cF = cages[F];
+  addLabel(cF, V(26, by0 + bh + 0.5, -4.5), 'Sektorkäfig (36°-Keil)', '10 Käfige rund um die Säule');
+  addLabel(lids[F], V(21.5, 0.4, -1), 'Gitterdeckel', 'Zuluft von oben');
+  addLabel(cF, V(NIP.x, NIP.y, zN), 'Tränkenippel', 'kurz, geneigt, Ventil an der Käfigwand');
+  addLabel(cF, V(bx0 - 0.5, 6.4, 0), 'Klappenmodul + Dorn', 'HEPA, öffnet Abluft der Hülse');
+  addLabel(cF, V(27, by0 + 1.4, 5.0), 'Einstreu', 'mit Häuschen');
+  addLabel(slots[F], V(9.6, HH - 0.6, -2.7), 'Hülse', 'ein Ringkanal, 10 Federventile');
+  addLabel(gKreisRot, V(0, 7.4 - DV, -9.2), 'Ringkanal', 'knapp über den Rückschlagklappen');
+  addLabel(cF, V(rOut + 0.2, by0 + 3.7, 0), 'HEPA-Feld', 'in der Breitseite');
+
+  // Abluftpfeile am vorderen Käfig
+  const luft = new THREE.Group(); cF.add(luft);
+  luft.add(cyl(0.09, 7, matLuft, bx0 + 4.7, 4.7, 0, Math.PI/2));
+  { const h = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.0, 16), matLuft); h.position.set(bx0 - 1.3, 4.7, 0); h.rotation.z = Math.PI/2; luft.add(h); }
+  luft.add(cyl(0.09, 3.6, matLuft, bx0 + 9, by0 + bh - 1.8, 0));
+  { const h = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.0, 16), matLuft); h.position.set(bx0 + 9, by0 + bh - 4.0, 0); h.rotation.z = Math.PI; luft.add(h); }
+  const luftSaeule = new THREE.Group(); luftSaeule.position.y = (NE-1)*EY + HH - 15.5 - DV; gRot.add(luftSaeule);
+  luftSaeule.add(cyl(0.1, 16, matLuft, 2.6, 21, 2.0)); { const h = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.2, 16), matLuft); h.position.set(2.6, 29.5, 2.0); luftSaeule.add(h); }
+
+  // ---------- Trinkwasserkreislauf auf dem Rotor (dreht mit, schematisch) ----------
+  // Versorgung wie bei den Tieren: eine Steigleitung im Stab speist den Ringkanal, eine Fallleitung führt zurück; keine Einzelleitungen je Käfig
+  const P = (r, th, y) => V(r*Math.sin(th), y, r*Math.cos(th));
+  const gAggr = new THREE.Group(); gKreisRot.add(gAggr);
+  const T0 = 1.72, TL = Math.PI*2 - 1.5, TY = -19.4, TH = 7.5;   // flacherer Tank, damit die erste Käfigebene tiefer sitzen kann; freier Sektor für Filter, UV und Pumpe
+  const matTank = M(0x9fc9ef, {transparent:true, opacity:0.3, side:THREE.DoubleSide, depthWrite:false});
+  gAggr.add(tube(26, 5.4, TH, matTank, TY, T0, TL));
+  gAggr.add(tube(25.6, 5.8, 5.0, M('--ruecklauf', {transparent:true, opacity:0.45, depthWrite:false}), TY + 0.2, T0 + 0.02, TL - 0.04));
+  [T0, T0 + TL].forEach(th => { const p = P(15.7, th, 0); const m = box(26 - 5.4, TH, 0.3, matTank, p.x, TY + TH/2, p.z); m.rotation.y = th - Math.PI/2; gAggr.add(m); });
+  { const p = P(20, 2.1, 0); gAggr.add(cyl(0.9, 1.4, matSteel, p.x, TY + TH + 0.7, p.z)); gAggr.add(cyl(1.15, 0.4, matK, p.x, TY + TH + 1.5, p.z));
+    addLabel(gAggr, V(p.x, TY + TH + 2, p.z), 'Einfüllstutzen', 'Nachspeisung nach Verbrauch'); }
+  const pF = P(19, 1.4, 0), pU = P(19.5, 0.95, 0), pP = P(17, 0.48, 0);
+  const filt = new THREE.Group(); filt.position.set(pF.x, TY, pF.z); gAggr.add(filt);
+  filt.add(cyl(2.2, 6.5, M(0xe7e3d6, {transparent:true, opacity:0.85}), 0, 3.25, 0)); filt.add(cyl(2.4, 0.7, matDark, 0, 6.8, 0));
+  const uv = new THREE.Group(); uv.position.set(pU.x, TY, pU.z); uv.rotation.y = 0.95; gAggr.add(uv);
+  uv.add(box(3.2, 7, 3.2, M(0xd63fd0, {emissive:new THREE.Color(0x8a1f88), emissiveIntensity:0.5}), 0, 3.5, 0));
+  const pump = new THREE.Group(); pump.position.set(pP.x, TY, pP.z); pump.rotation.y = 0.48 - Math.PI/2; gAggr.add(pump);
+  pump.add(cyl(2.0, 2.6, M(0x2a5ea8, {metalness:0.4}), 0, 2.2, 0, Math.PI/2)); pump.add(box(3.4, 3.2, 3.2, matDark, 2.9, 1.8, 0));
+  const YP = TY + 2.2;
+  const vPts = [P(21, 1.85, YP), P(19, 1.4, YP), P(19.5, 0.95, YP), P(17, 0.48, YP), P(5.5, 0.48, YP), V(0.55, YP, 0.5)];
+  pipe(vPts.slice(0, 3), 0.45, matRL, gAggr);   // Tank → Filter → UV: noch gebrauchtes Wasser
+  pipe(vPts.slice(2), 0.45, matW, gAggr);       // ab UV-Ausgang: Reinwasser
+  const thR = Math.atan2(-0.55, -0.5);
+  const rPts = [V(-0.55, 6.8 - DV, -0.5), V(-0.55, -10.6, -0.5), P(11, thR, -10.6), P(11, thR, TY + TH - 0.5)];   // Rücklauf zwischen Speichenrad und Tank in den Tank
+  pipe(rPts.slice(1), 0.45, matRL, gAggr);
+  pipe([V(2.0, -18.4, -2.0), V(3.4, -18.4, 1.0), P(15, 0.48, -18.4)], 0.2, matKabel, gKabelRot);   // Pumpenkabel vom Strang
+  addLabel(gAggr, P(26, 2.6, TY + TH*0.6), 'Vorratstank auf dem Rotor', 'Ringsegment, dreht mit dem Karussell', true);
+  addLabel(filt, V(0, 7.5, 0), 'Filtereinheit', '', true);
+  addLabel(uv, V(0, 7.6, 0), 'UV-Einheit', 'Keimfreiheit', true);
+  addLabel(pump, V(0, 4.2, 0), 'Pumpe', 'drückt in die Steigleitung', true);
+  addLabel(gAggr, P(11, thR, -9.8), 'Rücklauf', 'Fallleitung zurück in den Tank');
+  // Übergangsstelle Abwasser → Reinwasser: Ausgang der UV-Einheit
+  const pUa = P(19.5, 0.95, YP), pUb = P(17, 0.48, YP), pUm = pUa.clone().lerp(pUb, 0.3);
+  const matUe = new THREE.MeshBasicMaterial({color:0xff9a1f, depthTest:false, transparent:true, opacity:0.9});
+  const uebergang = new THREE.Group(); uebergang.position.copy(pUm); gAggr.add(uebergang);
+  { const tr = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.22, 10, 40), matUe); tr.quaternion.setFromUnitVectors(V(0,0,1), pUb.clone().sub(pUa).normalize()); tr.renderOrder = 11; uebergang.add(tr);
+    const tr2 = tr.clone(); tr2.scale.setScalar(1.6); tr2.material = new THREE.MeshBasicMaterial({color:0xff9a1f, depthTest:false, transparent:true, opacity:0.35}); uebergang.add(tr2); }
+  addLabel(uebergang, V(0, 3.2, 0), 'Übergang Abwasser → Reinwasser', 'Ausgang UV-Einheit: ab hier keimfrei', true);
+
+  // ---------- Fließendes Wasser (Partikel) ----------
+  const flows = [];
+  function flow(pts, mat, group, n, speed, o){
+    o = o || {};
+    const L = [0]; for (let i=1;i<pts.length;i++) L.push(L[i-1] + pts[i].distanceTo(pts[i-1]));
+    const geo = new THREE.SphereGeometry(o.size || 0.5, 10, 8), ps = [];
+    n = Math.max(n, Math.round(L[L.length-1]/(o.gap || 1.5)));   // dichte Perlenkette
+    for (let i=0;i<n;i++){ const s = new THREE.Mesh(geo, mat); s.renderOrder = 10; group.add(s); ps.push(s); }
+    const f = {pts, L, ps, speed, total:L[L.length-1], air: !!o.air, nip: o.nip || null, maus: o.maus || null}; flows.push(f); return f;
+  }
+  // Wasserteilchen leuchten und sind durch Rohr, Säule und Tank hindurch sichtbar: Vorlauf blau, Rücklauf türkis
+  const fW = new THREE.MeshBasicMaterial({color:0x2f8bff, depthTest:false, transparent:true, opacity:0.95}), fR = new THREE.MeshBasicMaterial({color:0x19e0ea, depthTest:false, transparent:true, opacity:0.95});
+  const gFlowRot = new THREE.Group(); gKreisRot.add(gFlowRot);
+  flow(vPts.slice(0, 3), fR, gFlowRot, 6, 9);                                         // gebrauchtes Wasser bis UV
+  flow(vPts.slice(2).concat([V(0.55,6.8-DV,0.5), V(8.9,6.8-DV,0.5)]), fW, gFlowRot, 24, 9);   // Reinwasser ab UV
+  const arc = sgn => { const a = []; for (let i=0;i<=24;i++){ const t = Math.PI/2 + sgn*Math.PI*i/24; a.push(V(8.9*Math.sin(t), 6.8, 8.9*Math.cos(t))); } return a; };
+  flow(arc(1), fW, gRingLvl, 8, 6); flow(arc(-1), fW, gRingLvl, 8, 6);
+  for (let e=1;e<NE;e++){
+    const y0 = 6.8 - DV, y = y0 + e*EY;
+    flow([V(0.55,y0,0.5), V(0.55,y,0.5), V(8.9,y,0.5)], fW, gFlowRot, 7, 9);
+    flow([V(-8.9,y,-0.5), V(-0.55,y,-0.5), V(-0.55,y0,-0.5)], fR, gFlowRot, 7, 9);
+  }
+  flow([V(-8.9,6.8-DV,-0.5)].concat(rPts), fR, gFlowRot, 16, 9);
+  addLabel(steig, V(0, -2.8 - ((NE-1)*EY - DV)/2, 0.9), 'Steigleitung', 'Vorlauf im Stab, ab Pumpe');
+
+  // ---------- Isolatorhülle (fest, schematisch) ----------
+  const gHuelle = new THREE.Group(); gFix.add(gHuelle);
+  const R_IH = 32, IH_Y0 = -20.5, IH_Y1 = 44 + (2*NE - 6)*EY - DV;   // Platz für NE Ebenen plus Hub um NE−3 Ebenen; Hülle steht auf dem oberen Sockelrand
+  const matIH = new THREE.MeshStandardMaterial({color:0xbfd8ec, transparent:true, opacity:0.1, roughness:0.1, metalness:0.1, side:THREE.DoubleSide, depthWrite:false});
+  const matIHr = M(0x8a96a3, {metalness:0.4, roughness:0.4});
+  // Mantel mit Öffnung am Anschluss der Glovebox: Hülle und Glovebox bilden einen einzigen Reinraum
+  const GB_OA = 0.61, GB_OY0 = (NE-3)*EY + by0 - DV - 1.2, GB_OY1 = (NE-1)*EY + by0 - DV + 19;   // Öffnung über drei Ebenen; halber Öffnungswinkel (35°)
+  { const mantel = (y0, y1, t0, tl) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(R_IH, R_IH, y1 - y0, 96, 1, true, t0, tl), matIH); w.position.y = (y0 + y1)/2; gHuelle.add(w); };
+    mantel(IH_Y0, GB_OY0, 0, Math.PI*2); mantel(GB_OY1, IH_Y1, 0, Math.PI*2); mantel(GB_OY0, GB_OY1, cageAng(3) + GB_OA, Math.PI*2 - 2*GB_OA); }
+  [IH_Y0, IH_Y1].forEach(y => gHuelle.add(torus(R_IH, 0.3, matIHr, y)));
+  { const ym = (IH_Y0 + IH_Y1)/2;   // Mittelring läuft nicht quer über die Glovebox-Öffnung
+    if (ym > GB_OY0 && ym < GB_OY1){ const t = new THREE.Mesh(new THREE.TorusGeometry(R_IH, 0.3, 12, 96, Math.PI*2 - 2*GB_OA), matIHr); t.rotation.x = Math.PI/2; const g = new THREE.Group(); g.rotation.y = cageAng(3) + 1.5*Math.PI - GB_OA; g.position.y = ym; g.add(t); gHuelle.add(g); }
+    else gHuelle.add(torus(R_IH, 0.3, matIHr, ym)); }
+  gHuelle.add(tube(R_IH, 7.2, 0.4, matIH, IH_Y1));                                     // Dach
+  gHuelle.add(tube(30.5, 23, 1.2, matHepa, IH_Y1 - 0.2));                              // Zuluft-HEPA-Ringfeld
+  gHuelle.add(tube(7.0, 0.01, 1.2, M(0xe8e4d6, {roughness:0.9}), IH_Y1 - 0.2));       // Abluft-HEPA über dem Blower
+  const BT = blower.position.y + 34.2;
+  // Teleskoprohr: vom kurzen 3-cm-Rohr über der obersten Ebene bis an das Dach der Hülle, ineinander gleitende Segmente
+  const TELE_L = 5.4, TELE_OV = 1.0, TELE_BASE = HH + (NE-1)*EY + SPALT - DV;
+  // so viele Segmente, dass sie sich bei vollem Absenken (längster Weg bis zum Dach) noch je um TELE_OV überlappen; ganz gehoben passen alle ineinander
+  const TELE_N = Math.ceil((IH_Y1 - TELE_BASE - TELE_OV)/(TELE_L - TELE_OV));
+  const matTele = M(0xa7a59e, {metalness:0.35, roughness:0.35, transparent:true, opacity:0.85});
+  const tele = []; for (let i=0;i<TELE_N;i++){ const r = R_ROHR + 0.25*i; const t = tube(r, r - 0.22, TELE_L, matTele, 0); gFix.add(t); tele.push(t); }
+  function setTele(h){ const base = TELE_BASE + h, S = IH_Y1 - base, step = (S - TELE_L)/(TELE_N - 1); tele.forEach((t, i) => { t.position.y = base + i*step + TELE_L/2; }); }
+  setTele(0);
+  addLabel(tele[TELE_N-1], V(0, 0, R_ROHR + 1.0), 'Teleskoprohr', 'vom kurzen Rohr bis ans Dach, fährt beim Heben zusammen', true);
+  addLabel(gHuelle, P(R_IH, -0.55, 32), 'Isolatorhülle', 'fest und transparent, das Karussell dreht darin', true);
+  addLabel(gHuelle, P(26.5, -0.2, IH_Y1 + 1.2), 'Zuluft-HEPA', 'Ringfeld im Dach, Raumluft hinein', true);
+  addLabel(gHuelle, V(0, IH_Y1 + 1.8, 0), 'Abluft-HEPA', 'Blower drückt Abluft gefiltert hinaus', true);
+  addLabel(gHuelle, P(R_IH, 2.75, IH_Y0 + 1), 'Fuß der Hülle', 'steht auf dem oberen Sockelrand', true);
+
+  // ---------- Luftstrom (Partikel) ----------
+  const fZu = new THREE.MeshBasicMaterial({color:0x9df2cf, depthTest:false, transparent:true, opacity:0.9});
+  const fAb = new THREE.MeshBasicMaterial({color:0x13a86c, depthTest:false, transparent:true, opacity:0.9});
+  const gLuftFix = new THREE.Group(), gLuftRot = new THREE.Group(); gFix.add(gLuftFix); gRot.add(gLuftRot);
+  const AIR = {air:true, size:0.32, gap:3.2};
+  Array.from({length:NE}, (_, e) => e*EY - DV).forEach(L => {
+    for (let i=0;i<10;i++){
+      const a = i*Math.PI/5 + Math.PI/10;
+      const top = [P(27, a, IH_Y1 - 0.3), P(31, a, IH_Y1 - 4)];
+      if (i % 2 === 0) flow(top.concat([P(31, a, L + 4.0), P(29.8, a, L + 4.0), P(23, a, L + 4.0)]), fZu, gLuftFix, 4, 7, AIR);               // durch das HEPA-Feld der Breitseite
+      else flow(top.concat([P(31, a, L + bh + 1.6), P(20, a, L + bh + 1.6), P(20, a, L + bh - 1.5)]), fZu, gLuftFix, 4, 7, AIR);        // von oben durch den Gitterdeckel
+      flow([P(23, a, L + 4.7), P(10.5, a, L + 4.7), P(6.5, a, L + 4.7), P(3.2, a, L + 4.7)], fAb, gLuftRot, 4, 6, AIR);                    // Käfig → Klappenmodul → Hülse → Säule
+    }
+  });
+  [[2.6, 2.0], [-2.6, -2.0]].forEach(([x, z]) => flow([V(x, 4.0 - DV, z), V(x, IH_Y1 - 7.5, z), V(0, IH_Y1 - 5.2, 0), V(0, IH_Y1 + 5, 0)], fAb, gLuftRot, 8, 8, {air:true, size:0.4, gap:2.2}));
+  addLabel(gLuftRot, V(2.6, HH + (NE-1)*EY + 6 - DV, 2.0), 'Abluft in der Versorgungssäule', 'aus allen Käfigen nach oben zum Blower', true);
+  addLabel(gLuftFix, P(31, -0.15, 30), 'Zuluft im Ringspalt', 'zwischen Hülle und Käfig-Breitseiten nach unten', true);
+
+  // ---------- Ebenen 2..NE: vollständige Duplikate der Ebene 1, übereinander eingesetzt ----------
+  const gEbene = new THREE.Group(); gRot.add(gEbene);
+  [gTeller, gUnter, gRad, gHuelse, gRingLvl].concat(slots).forEach(o => gEbene.attach(o));
+  const saved = new Map(); gEbene.traverse(o => { saved.set(o, o.userData); o.userData = {}; });
+  const ebenenG = [gEbene];
+  for (let e=1;e<NE;e++){ const g = gEbene.clone(); g.position.y = e*EY - DV; gRot.add(g); ebenenG.push(g); }
+  gEbene.position.y = -DV;   // Ebene 1 sitzt näher an der Versorgungsebene
+  saved.forEach((u, o) => { o.userData = u; });
+  const nodesA = []; gEbene.traverse(o => nodesA.push(o));
+  const nodesE = ebenenG.map(g => { const a = []; g.traverse(o => a.push(o)); return a; });   // nodesE[0] = nodesA
+  const ebeneNode = (o, eb) => eb === 1 ? o : nodesE[eb-1][nodesA.indexOf(o)];
+  const syncSkip = new Set(); cages.forEach(c => c.traverse(o => syncSkip.add(nodesA.indexOf(o))));   // Käfige aller Ebenen sind eigenständig, sie können aufs Workboard und in andere Sektoren wandern
+  const alleKaefige = [], alleDeckel = [];
+  for (let eb=1; eb<=NE; eb++){ cages.forEach(c => alleKaefige.push(ebeneNode(c, eb))); lids.forEach(l => alleDeckel.push(ebeneNode(l, eb))); }
+  const mice1 = mice.slice();
+  for (let eb=2; eb<=NE; eb++) mice1.forEach(m => { const m2 = ebeneNode(m, eb); m2.userData = {drink: m.userData.drink, head: ebeneNode(m.userData.head, eb)}; mice.push(m2); });
+  function syncEbene2(){ for (let j=1;j<nodesE.length;j++){ const B = nodesE[j]; for (let i=1;i<nodesA.length;i++){ if (syncSkip.has(i)) continue; const a = nodesA[i], b = B[i]; b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); b.visible = a.visible; } } }
+  ebenenG.forEach((g, e) => addLabel(g, V(-11, 4, 30), 'Ebene ' + (e+1), e ? 'Duplikat, Nabe steckt auf dem Rohr' : '', true));
+  // Wasser im Tränkenippel: das Ventil an der Käfigwand öffnet nur, wenn eine Maus am Nippel saugt; dann fließt es vom Ringkanal durch Ventil und Nippel, sonst steht es und der Nippel bleibt trocken
+  alleKaefige.forEach(c => { const m = c.children.find(ch => mice.includes(ch) && ch.userData.drink);
+    if (m) flow([V(9.0, 6.8, zN), V(11.75, 6.8, zN), V(NIP.x, NIP.y, zN)], fW, c, 6, 2.5, {size:0.15, gap:0.5, nip:c, maus:m}); });
+
+  // ---------- Glovebox an der Hülle mit Workboard für bis zu 3 Käfige ----------
+  const AG = cageAng(3);                                   // Lage am Umfang (seitlich zur Startansicht)
+  const gGB = new THREE.Group(); gGB.rotation.y = AG; gFix.add(gGB);   // lokal: z radial nach außen, x tangential
+  const EB0 = NE - 2, Y_WB = (EB0-1)*EY + by0 - DV;   // Workboard auf Ebene 4 = unterste Ebene der Öffnung; tiefere Ebenen kommen per Hub auf diese Höhe
+  const GB_W = 62, GB_Z0 = 34.2, GB_ZF = 58.2, GB_Y0 = Y_WB - 1.2, GB_Y1 = Y_WB + 2*EY + 19, GB_YK = GB_Y0 + 5, GB_SET = 6;
+  const matGlas = new THREE.MeshStandardMaterial({color:0xcfe6f5, transparent:true, opacity:0.16, roughness:0.05, metalness:0.1, side:THREE.DoubleSide, depthWrite:false});
+  const matRahmen = M(0x8a96a3, {metalness:0.5, roughness:0.35});
+  const matEdel = M(0x9ea3a9, {metalness:0.45, roughness:0.35, side:THREE.DoubleSide});
+  const matHand = M(0x222326, {roughness:0.7});
+  const quad = (p, mat) => { const g = new THREE.BufferGeometry(), a = []; [0,1,2,0,2,3].forEach(i => a.push(p[i].x, p[i].y, p[i].z)); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); return new THREE.Mesh(g, mat); };
+  const xL = -GB_W/2, xR = GB_W/2, TW = 11, TY0 = Y_WB - 0.8, TY1 = Y_WB + bh + 2.4, TZ0 = 30.2;
+  // Kasten ohne Rückwand: Boden und Dach laufen trichterförmig bis an die Öffnung der Hülle (Bogen ±35°), ein gemeinsamer Reinraum ohne Schleusentür
+  const arcGB = y => { const a = []; for (let i=0;i<=16;i++){ const t = -GB_OA + 2*GB_OA*i/16; a.push(V(R_IH*Math.sin(t), y, R_IH*Math.cos(t))); } return a; };
+  const hx = R_IH*Math.sin(GB_OA), hz = R_IH*Math.cos(GB_OA);
+  const flaeche = (zVorn, y, mat) => { const sh = new THREE.Shape(); arcGB(0).forEach((q, i) => i ? sh.lineTo(q.x, q.z) : sh.moveTo(q.x, q.z)); [[xR,GB_Z0],[xR,zVorn],[xL,zVorn],[xL,GB_Z0]].forEach(([x,z]) => sh.lineTo(x, z));
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 24), mat); m.rotation.x = Math.PI/2; m.position.y = y; return m; };
+  gGB.add(flaeche(GB_ZF, GB_Y0, matEdel));                                   // Boden
+  gGB.add(flaeche(GB_ZF - GB_SET, GB_Y1, matGlas));                          // Dach
+  [-1, 1].forEach(sg => gGB.add(quad([V(sg*hx,GB_Y0,hz), V(sg*GB_W/2,GB_Y0,GB_Z0), V(sg*GB_W/2,GB_Y1,GB_Z0), V(sg*hx,GB_Y1,hz)], matGlas)));   // Trichterwände zur Hülle
+  pipe(arcGB(GB_Y0), 0.35, matRahmen, gGB); pipe(arcGB(GB_Y1), 0.35, matRahmen, gGB);                                   // Rahmen der Öffnung in der Hülle
+  [-1, 1].forEach(sg => { gGB.add(between(V(sg*hx,GB_Y0,hz), V(sg*hx,GB_Y1,hz), 0.35, matRahmen)); [GB_Y0, GB_Y1].forEach(y => gGB.add(between(V(sg*hx,y,hz), V(sg*GB_W/2,y,GB_Z0), 0.3, matRahmen))); });
+  gGB.add(quad([V(xL,GB_Y0,GB_ZF), V(xR,GB_Y0,GB_ZF), V(xR,GB_YK,GB_ZF), V(xL,GB_YK,GB_ZF)], matGlas));
+  gGB.add(quad([V(xL,GB_YK,GB_ZF), V(xR,GB_YK,GB_ZF), V(xR,GB_Y1,GB_ZF-GB_SET), V(xL,GB_Y1,GB_ZF-GB_SET)], matGlas));
+  [xL, xR].forEach(x => { gGB.add(quad([V(x,GB_Y0,GB_Z0), V(x,GB_Y0,GB_ZF), V(x,GB_YK,GB_ZF), V(x,GB_YK,GB_Z0)], matGlas)); gGB.add(quad([V(x,GB_YK,GB_Z0), V(x,GB_YK,GB_ZF), V(x,GB_Y1,GB_ZF-GB_SET), V(x,GB_Y1,GB_Z0)], matGlas)); });
+  { const c = {}; [['B',GB_Y0,GB_Z0],['F',GB_Y0,GB_ZF],['K',GB_YK,GB_ZF],['S',GB_Y1,GB_ZF-GB_SET],['T',GB_Y1,GB_Z0]].forEach(([n,y,z]) => { c[n+'0'] = V(xL,y,z); c[n+'1'] = V(xR,y,z); });
+    ['F0F1','K0K1','S0S1','B0F0','B1F1','F0K0','F1K1','K0S0','K1S1','S0T0','S1T1','T0B0','T1B1'].forEach(e => gGB.add(between(c[e.slice(0,2)], c[e.slice(2)], 0.3, matRahmen))); }
+  // Gestell: vier Beine bis zum Boden, Beinfreiheit für den sitzenden Mitarbeiter
+  [[xL+0.8, GB_Z0+0.8], [xR-0.8, GB_Z0+0.8], [xL+0.8, GB_ZF-0.8], [xR-0.8, GB_ZF-0.8]].forEach(([x, z]) => gGB.add(box(1.4, GB_Y0 + 29.6, 1.4, matRahmen, x, (GB_Y0 - 29.6)/2, z)));
+  gGB.add(box(GB_W - 2, 1.2, 1.2, matRahmen, 0, -27.5, GB_Z0 + 0.8));
+  // Gleitbahn: vom Karussell durch die offene Hülle bis an das Workboard, Oberkante auf Workboard-Höhe
+  gGB.add(box(2*TW, 0.8, GB_Z0 - TZ0 + 0.7, matEdel, 0, Y_WB - 0.4, (TZ0 + GB_Z0 + 0.7)/2));
+  // Workboard mit Markierung und RFID-Readern darunter
+  const zWB = (GB_Z0 + GB_ZF)/2 - 0.2, xK = [-20, 0, 20];
+  gGB.add(box(GB_W - 2, 0.8, GB_ZF - GB_Z0 - 1.4, M(0xe6e9ec, {roughness:0.4}), 0, Y_WB - 0.4, zWB));
+  xK.forEach(x => { gGB.add(box(0.5, 0.06, GB_ZF - GB_Z0 - 2, M(0xff9a1f, {emissive:new THREE.Color(0xff7a00), emissiveIntensity:0.3}), x, Y_WB + 0.03, zWB)); gGB.add(box(7, 0.5, 7, matDark, x, Y_WB - 1.05, 46)); });
+  // Workboard ist leer: drei markierte Plätze für bis zu 3 Käfige
+  // ein großes Paar Handschuheingriffe (Ø ≈ 29 cm) in der schrägen Scheibe, mittig vor dem Workboard; Ärmel von der Schulter bis zum Ellbogen
+  const nGB = V(0, GB_SET, GB_Y1 - GB_YK).normalize(), tP = (Y_WB + 9.8 - GB_YK)/(GB_Y1 - GB_YK);
+  const portY = GB_YK + (GB_Y1 - GB_YK)*tP, portZ = GB_ZF - GB_SET*tP, xP = [-9.5, 9.5];
+  const ports = xP.map(x => { const c = V(x, portY, portZ); const r = new THREE.Mesh(new THREE.TorusGeometry(8.0, 0.7, 12, 56), matDark); r.position.copy(c); r.quaternion.setFromUnitVectors(V(0,0,1), nGB); gGB.add(r); return c; });
+  addLabel(gGB, V(0, GB_Y1 + 1.2, (GB_Z0 + GB_ZF)/2), 'Glovebox', 'in die Hülle integriert, ein gemeinsamer Reinraum', true);
+  addLabel(gGB, V(xL + 7, Y_WB + 0.6, GB_ZF - 3), 'Workboard', 'bis zu 3 Käfige, RFID-Reader darunter', true);
+  addLabel(gGB, V(9.5, portY + 9, portZ), 'Handschuheingriffe', 'großes Paar Ø ≈ 29 cm, Ärmel von der Schulter bis an die Käfige', true);
+  addLabel(gGB, V(0, TY1 + 1, TZ0 + 1.5), 'Offener Übergang', 'Hülle offen, Käfig gleitet über die Gleitbahn aufs Workboard', true);
+
+  // ---------- Mitarbeiter an der Glovebox (schematisch, sitzend) ----------
+  const DYM = Y_WB - (EY + by0);   // Mitarbeiter sitzt um so viel höher als beim 2-Ebenen-Modell
+  const gMensch = new THREE.Group(); gMensch.rotation.y = AG; gMensch.position.y = DYM; gFix.add(gMensch);
+  const matKittel = M(0xeef1f4, {roughness:0.8}), matHose = M(0x2f4b7c, {roughness:0.8}), matHaut = M(0xd9a98a, {roughness:0.7}), matHaar = M(0x3b2a20, {roughness:0.9}), matSchuh = M(0x2a2a2a);
+  const zH = GB_ZF + 9, zS = GB_ZF + 7, yS = 31;
+  gMensch.add(cyl(9, 2, matDark, 0, -2.6, zH + 0.5)); gMensch.add(cyl(1.2, 24 + DYM, matSteel, 0, -15.4 - DYM/2, zH + 0.5)); gMensch.add(cyl(8, 1, matDark, 0, -29 - DYM, zH + 0.5));   // hoher Laborstuhl
+  gMensch.add(torus(8, 0.45, matSteel, -15)); gMensch.children[gMensch.children.length-1].position.z = zH + 0.5;   // Fußring
+  gMensch.add(box(18, 6, 11, matHose, 0, 1.2, zH));                                                                             // Becken
+  { const t = new THREE.Mesh(new THREE.CylinderGeometry(10, 9, yS - 1, 20), matKittel); t.scale.z = 0.62; t.position.set(0, (yS + 1)/2 + 0.5, (zH + zS)/2); t.rotation.x = -Math.atan2(zH - zS, yS); gMensch.add(t); }   // Oberkörper im Laborkittel
+  [-9.5, 9.5].forEach(x => { const s = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 12), matKittel); s.position.set(x, yS - 1, zS); gMensch.add(s); });
+  gMensch.add(cyl(2.4, 4, matHaut, 0, yS + 2.5, zS - 0.3));
+  { const k = new THREE.Mesh(new THREE.SphereGeometry(6.2, 24, 18), matHaut); k.scale.set(0.9, 1.08, 1); k.position.set(0, yS + 10, zS - 0.6); gMensch.add(k);
+    const hr = new THREE.Mesh(new THREE.SphereGeometry(6.5, 24, 14, 0, Math.PI*2, 0, Math.PI/2), matHaar); hr.scale.set(0.92, 1.0, 1.02); hr.position.set(0, yS + 10.6, zS - 0.3); hr.rotation.x = 0.35; gMensch.add(hr);
+    const mk = box(8.2, 4.2, 2.0, M(0xf6f7f8), 0, yS + 7.4, zS - 6.2); gMensch.add(mk); }                                       // Mundschutz
+  [-1, 1].forEach(s => {
+    pipe([V(5*s, 1, zH - 1), V(5.5*s, 1.2, 46), V(5.5*s, -12.5, 57)], 3.4, matHose, gMensch);                              // Oberschenkel unter dem Workboard, Unterschenkel zum Fußring
+    gMensch.add(box(5, 3, 10, matSchuh, 5.5*s, -13.6, 58.5));
+    const p = ports[s < 0 ? 0 : 1].clone().add(V(0, -DYM, 0)), innen = p.clone().addScaledVector(nGB, -2.5), hand = V(5.13*s, Y_WB + 6.9 - DYM, 35), ellbogen = V(9*s, Y_WB + 9.5 - DYM, 43);   // gMensch ist um DYM angehoben
+    pipe([V(9.5*s, yS - 1, zS), p], 2.8, matKittel, gMensch);                                                              // Ärmel bis zum Handschuheingriff
+    pipe([p, innen, ellbogen, hand], 1.5, matHand, gMensch);                                                               // Handschuh in der Glovebox
+    const h = new THREE.Mesh(new THREE.SphereGeometry(1.8, 12, 10), matHand); h.position.copy(hand); gMensch.add(h);
+  });
+  // Ärmel der Handschuheingriffe: vom großen Ring in der Scheibe trichterförmig bis an die Schultern des Mitarbeiters und innen bis zum Ellbogen
+  { const matAermel = M(0x3a3c40, {transparent:true, opacity:0.35, roughness:0.6, side:THREE.DoubleSide, depthWrite:false});
+    ports.forEach((c, i) => { const sh = V((i ? 1 : -1)*9.5, yS - 1 + DYM, zS - 1.5), d = sh.clone().sub(c), L = d.length();
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 8.0, L, 40, 1, true), matAermel); m.position.copy(c).add(sh).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0,1,0), d.normalize()); gGB.add(m);
+      const eb = V((i ? 1 : -1)*9, Y_WB + 9.5, 43), d2 = eb.clone().sub(c), L2 = d2.length();
+      const m2 = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 8.0, L2, 40, 1, true), matAermel); m2.position.copy(c).add(eb).multiplyScalar(0.5); m2.quaternion.setFromUnitVectors(V(0,1,0), d2.normalize()); gGB.add(m2); }); }
+  addLabel(gMensch, V(0, yS + 18, zS), 'Mitarbeiter', 'Stuhlhöhe passend zu Ebene 4 und Workboard', true);
+
+  // ---------- Kamera und Bedienung ----------
+  let theta = 0.95, phi = 1.12, dist = 290; const target = V(0, 50, 6);
+  const views = {
+    gesamt: {t:0.95, p:1.12, d:290, x:0, y:50, z:6},
+    kaefig: {t:0.95, p:0.62, d:40, x:0, y:4, z:0, cage:true},
+    saeule: {t:0.6, p:1.28, d:42, x:0, y:7, z:0},
+    kabel:  {t:1.1, p:1.95, d:48, x:0, y:-6, z:0},
+    kreis:  {t:0.95, p:1.2, d:130, x:0, y:12, z:0}
+  };
+  let anim = null;
+  function goView(v){
+    const tg = V(v.x, v.y, v.z);
+    if (v.cage){ const p = V(20, 4, 0); cF.localToWorld(p); tg.copy(p); v = Object.assign({}, v, {t: Math.atan2(p.x, p.z)}); }
+    anim = {from:{t:theta,p:phi,d:dist,tg:target.clone()}, to:{t:v.t,p:v.p,d:v.d,tg}, k:0};
+  }
+  function place(){ camera.position.set(target.x + dist*Math.sin(phi)*Math.sin(theta), target.y + dist*Math.cos(phi), target.z + dist*Math.sin(phi)*Math.cos(theta)); camera.lookAt(target); }
+  function resize(){ const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', resize);
+  let drag = null, pinch = null;
+  // Verschieben: Blickziel in der Bildebene der Kamera bewegen, so dass das Modell den Fingern folgt
+  const vR = new THREE.Vector3(), vU = new THREE.Vector3();
+  function panBy(dx, dy){ const k = 2*dist*Math.tan(camera.fov*Math.PI/360)/Math.max(1, canvas.clientHeight); camera.updateMatrix(); vR.setFromMatrixColumn(camera.matrix, 0); vU.setFromMatrixColumn(camera.matrix, 1); target.addScaledVector(vR, -dx*k).addScaledVector(vU, dy*k); }
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, pan: e.button === 2 || e.shiftKey}; anim = null; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if(!drag) return; const dx = e.clientX-drag.x, dy = e.clientY-drag.y; if (drag.pan) panBy(dx, dy); else { theta -= dx*0.008; phi = Math.min(Math.PI-0.12, Math.max(0.12, phi - dy*0.008)); } drag = {x:e.clientX, y:e.clientY, pan:drag.pan}; });
+  canvas.addEventListener('pointerup', () => drag = null);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); anim = null; dist = Math.min(380, Math.max(12, dist * (1 + Math.sign(e.deltaY)*0.08))); }, {passive:false});
+  let mid = null;
+  const midOf = t => ({x:(t[0].clientX + t[1].clientX)/2, y:(t[0].clientY + t[1].clientY)/2});
+  canvas.addEventListener('touchstart', e => { if (e.touches.length===2){ pinch = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY); mid = midOf(e.touches); drag = null; anim = null; } }, {passive:true});
+  canvas.addEventListener('touchmove', e => { if (e.touches.length===2 && pinch){ drag = null; const d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY); dist = Math.min(380, Math.max(12, dist * pinch/d)); pinch = d; const m = midOf(e.touches); if (mid) panBy(m.x - mid.x, m.y - mid.y); mid = m; } }, {passive:true});
+  canvas.addEventListener('touchend', e => { if (e.touches.length < 2){ pinch = null; mid = null; drag = null; } });
+
+  const $ = id => document.getElementById(id);
+  const setVis = (id, on, apply) => { $(id).classList.toggle('on', on); apply(on); };
+  const state = {kaefig:true, deckel:true, maus:true, huelse:true, teller:true, unter:true, ledm:true, led:true, kabel:true, rad:true, kreis:true, labels:false, dreh:false, flow:false, huelle:true, luft:false, sockel:true, gb:true, mensch:true};
+  const apply = {
+    kaefig: on => alleKaefige.forEach(c => c.visible = on),
+    deckel: on => alleDeckel.forEach(l => l.visible = on),
+    huelse: on => { gHuelse.visible = on; slots.forEach(s => s.userData.flap.visible = on); },
+    teller: on => gTeller.visible = on,
+    rad: on => gRad.visible = on,
+    unter: on => { gUnter.children.forEach(c => { if (c !== gLED) c.visible = on; }); },
+    ledm: on => gLED.visible = on,
+    kabel: on => { gKabelFix.visible = on; gKabelRot.visible = on; },
+    kreis: on => { gKreisRot.visible = on; gRingLvl.visible = on; gKreisFix.visible = on; gStab.children.forEach((c,i) => { if (i>0) c.visible = on; }); slots.forEach(s => s.userData.kv.visible = on); },
+    huelle: on => gHuelle.visible = on,
+    sockel: on => gSockel.visible = on,
+    gb: on => gGB.visible = on,
+    mensch: on => gMensch.visible = on,
+    maus: on => mice.forEach(m => m.visible = on),
+    labels: on => $('labels').style.display = on ? '' : 'none'
+  };
+  [['bKaefig','kaefig'],['bDeckel','deckel'],['bMaus','maus'],['bHuelse','huelse'],['bTeller','teller'],['bUnter','unter'],['bLEDm','ledm'],['bKabel','kabel'],['bRad','rad'],['bKreis','kreis'],['bLabels','labels'],['bIsoH','huelle'],['bSockel','sockel'],['bGB','gb'],['bMensch','mensch']].forEach(([id,key]) => $(id).addEventListener('click', () => { state[key] = !state[key]; setVis(id, state[key], apply[key]); }));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Drehen: jeder Tipp dreht genau um einen Sektor (36°), von oben gesehen; mehrere Tipps addieren sich
+  let drehZiel = 0; state.dreh = 0;
+  const setDreh = () => {};
+  const drehSektor = d => { drehZiel = Math.round(drehZiel/(Math.PI/5))*(Math.PI/5) + d*Math.PI/5; };
+  $('bDrehCW').addEventListener('click', () => { if (gbRuhe()) drehSektor(-1); });
+  $('bDrehCCW').addEventListener('click', () => { if (gbRuhe()) drehSektor(1); });
+  let trennT = 0, trennZiel = 0;
+  $('bTrenn').addEventListener('click', () => { trennZiel = trennZiel ? 0 : 1; $('bTrenn').classList.toggle('on', !!trennZiel); $('bTrenn').textContent = trennZiel ? 'Module zusammensetzen' : 'Module auseinanderziehen'; });
+  $('bLED').addEventListener('click', () => { state.led = !state.led; $('bLED').classList.toggle('on', state.led); $('bLED').textContent = state.led ? 'LEDs leuchten' : 'LEDs aus'; setLED(state.led); });
+  $('bFlow').addEventListener('click', () => { state.flow = !state.flow; $('bFlow').classList.toggle('on', state.flow); });
+  $('bLuft').addEventListener('click', () => { state.luft = !state.luft; $('bLuft').classList.toggle('on', state.luft); });
+  if (reduce){ state.flow = false; $('bFlow').classList.remove('on'); state.luft = false; $('bLuft').classList.remove('on'); }
+  $('bDock').addEventListener('click', () => { const s = slots[F].userData; s.dockTarget = s.dockTarget === 1 ? 0 : 1; $('bDock').textContent = s.dockTarget === 1 ? 'Vorderen Käfig abziehen' : 'Vorderen Käfig andocken'; });
+  $('vGesamt').addEventListener('click', () => { matR.opacity = 1; ['kaefig','deckel','huelse','teller','rad','kreis','sockel'].forEach(k => { state[k] = true; }); [['bKaefig','kaefig'],['bDeckel','deckel'],['bHuelse','huelse'],['bTeller','teller'],['bRad','rad'],['bKreis','kreis'],['bSockel','sockel']].forEach(([id,k]) => setVis(id, true, apply[k])); goView(views.gesamt); });
+  $('vKaefig').addEventListener('click', () => { state.deckel = false; setVis('bDeckel', false, apply.deckel); state.kaefig = true; setVis('bKaefig', true, apply.kaefig); goView(views.kaefig); });
+  $('vSaeule').addEventListener('click', () => { matH.opacity = 0.2; $('op').value = 0.2; state.deckel = false; setVis('bDeckel', false, apply.deckel); goView(views.saeule); });
+  $('vKreis').addEventListener('click', () => { state.kreis = true; setVis('bKreis', true, apply.kreis); state.flow = true; $('bFlow').classList.add('on'); matR.opacity = 0.25; state.kaefig = false; setVis('bKaefig', false, apply.kaefig); goView(views.kreis); });
+  $('vKabel').addEventListener('click', () => { state.sockel = false; setVis('bSockel', false, apply.sockel); state.kabel = true; setVis('bKabel', true, apply.kabel); state.kaefig = false; setVis('bKaefig', false, apply.kaefig); matR.opacity = 0.25; goView(views.kabel); });
+  $('vLuft').addEventListener('click', () => { state.huelle = true; setVis('bIsoH', true, apply.huelle); state.luft = true; $('bLuft').classList.add('on'); state.kaefig = true; setVis('bKaefig', true, apply.kaefig); matR.opacity = 0.25; matH.opacity = 0.2; $('op').value = 0.2; goView({t:0.95, p:1.3, d:240, x:0, y:60, z:0}); });
+  $('vUeber').addEventListener('click', () => { state.kreis = true; setVis('bKreis', true, apply.kreis); state.flow = true; $('bFlow').classList.add('on'); matR.opacity = 0.25; state.kaefig = false; setVis('bKaefig', false, apply.kaefig); const p = uebergang.getWorldPosition(new THREE.Vector3()); goView({t: Math.atan2(p.x, p.z) + 0.35, p:1.2, d:36, x:p.x, y:p.y + 1, z:p.z}); });
+  $('op').addEventListener('input', e => { matH.opacity = parseFloat(e.target.value); });
+  $('vGB').addEventListener('click', () => { state.gb = true; setVis('bGB', true, apply.gb); state.mensch = true; setVis('bMensch', true, apply.mensch); const p = P(46, AG, Y_WB + EY); goView({t: AG + 0.75, p:1.2, d:140, x:p.x, y:p.y, z:p.z}); });
+  const panel = $('panel'), bPanel = $('bPanel'); let collapsed = false;
+  try { collapsed = localStorage.getItem('isospin3d-panel') === '1'; } catch (e) {}
+  const applyPanel = () => { panel.classList.toggle('collapsed', collapsed); bPanel.textContent = collapsed ? 'Steuerung einblenden' : 'Ausblenden'; };
+  bPanel.addEventListener('click', () => { collapsed = !collapsed; try { localStorage.setItem('isospin3d-panel', collapsed ? '1' : '0'); } catch (e) {} applyPanel(); });
+  applyPanel();
+  // Überschrift mit Beschreibung ein-/ausblenden; „Freie Sicht“ blendet sie aus und klappt die Steuerung zusammen
+  let titelAn = true;
+  try { titelAn = localStorage.getItem('isospin3d-titel') !== '0'; } catch (e) {}
+  const applyTitel = () => { $('titel').classList.toggle('hidden', !titelAn); $('bTitel').classList.toggle('on', titelAn); try { localStorage.setItem('isospin3d-titel', titelAn ? '1' : '0'); } catch (e) {} };
+  $('bTitel').addEventListener('click', () => { titelAn = !titelAn; applyTitel(); });
+  // Heben und Senken des kompletten Zylinders (alles, was sich dreht) auf einer Hubsäule über dem Stator
+  let hub = 0, hubZiel = 0; const HUBMAX = (EB0-1)*EY, HUBSTEP = EY;   // Hub in ganzen Ebenen, nur um die Ebenen 3 bis 1 auf Workboard-Höhe zu bringen
+  const hubSaeule = cyl(3.2, 1, M(0x8a8d93, {metalness:0.5, roughness:0.35}), 0, -22, 0); hubSaeule.visible = false; gFix.add(hubSaeule);
+  addLabel(hubSaeule, V(0, 0.5, 3.4), 'Hubsäule', 'hebt und senkt den ganzen Zylinder', true);
+  const setHub = z => { hubZiel = Math.max(0, Math.min(HUBMAX, z)); $('hub').value = Math.round(hubZiel/EY); };
+  $('bHeben').addEventListener('click', () => { if (gbRuhe()){ setHub(Math.round(hubZiel/HUBSTEP)*HUBSTEP + HUBSTEP); updGB(); } });
+  $('bSenken').addEventListener('click', () => { if (gbRuhe()){ setHub(Math.round(hubZiel/HUBSTEP)*HUBSTEP - HUBSTEP); updGB(); } });
+  $('hub').addEventListener('input', e => { if (!gbRuhe()){ e.target.value = Math.round(hubZiel/EY); return; } setHub(parseFloat(e.target.value)*EY); updGB(); });
+  $('bFrei').addEventListener('click', () => { titelAn = false; applyTitel(); collapsed = true; try { localStorage.setItem('isospin3d-panel', '1'); } catch (e) {} applyPanel(); goView(views.gesamt); });
+  applyTitel();
+  // ---------- Käfige zwischen Karussell und Workboard bewegen ----------
+  // NE × 10 Karussellplätze, jeder kann leer sein; Workboard mit 3 Plätzen: links, Mitte, rechts aus Sicht des Mitarbeiters
+  const SEKTOR = Math.PI/5, AUS_WEG = 26, WBX = [-20, 0, 20];   // Käfigmitte r ≈ 20 → Mitte Workboard r ≈ 46
+  const plaetze = [];
+  for (let eb=1; eb<=NE; eb++) slots.forEach((s, k) => plaetze.push({ebene:eb, k, slot: ebeneNode(s, eb), flap: ebeneNode(s.userData.flap, eb), cage: ebeneNode(cages[k], eb)}));
+  const wb = [null, null, null];
+  const gb = {phase:'ruhe', p:null, cage:null, t:0, rotZiel:0, danach:''};
+  const gbRuhe = () => gb.phase === 'ruhe';
+  const aktEbene = () => EB0 - Math.round(hubZiel/EY);
+  function naechster(belegt){   // nächster belegter bzw. leerer Sektor der Ebene auf Workboard-Höhe, gemessen am Drehweg bis vor den Übergang
+    const eb = aktEbene(), n0 = Math.round(gRot.rotation.y/SEKTOR); let best = null;
+    plaetze.forEach(p => { if (p.ebene !== eb || !!p.cage !== belegt) return; let d = ((3 - p.k - n0) % 10 + 10) % 10; if (d > 5) d -= 10; if (!best || Math.abs(d) < Math.abs(best.d)) best = {p, n: n0 + d, d}; });
+    return best;
+  }
+  const gbBtn = {holen:$('bHolen'), zur:$('bZurueck'), li:$('bLinks'), re:$('bRechts')};
+  function updGB(){
+    const r = gbRuhe();
+    gbBtn.holen.disabled = !(r && !wb[1] && naechster(true));
+    gbBtn.zur.disabled = !(r && wb[1] && naechster(false));
+    gbBtn.li.disabled = !(r && ((wb[1] && !wb[0]) || (wb[2] && !wb[1])));
+    gbBtn.re.disabled = !(r && ((wb[1] && !wb[2]) || (wb[0] && !wb[1])));
+    const hk = wb[1] && wb[1].userData.herkunft;
+    $('bAlt').disabled = !(r && hk && !hk.cage && hk.ebene <= EB0);
+    $('gbInfo').textContent = r ? 'Workboard: ' + wb.filter(Boolean).length + ' von 3 belegt' + (hk ? ' · Mitte aus Ebene ' + hk.ebene + ', Sektor ' + (hk.k + 1) + (hk.cage ? ' (Platz inzwischen belegt)' : '') : '') : 'Käfig fährt …';
+  }
+  function starte(belegt){
+    const b = naechster(belegt); if (!b) return;
+    if (state.dreh) setDreh(state.dreh);                       // Karussell anhalten
+    setHub((EB0 - aktEbene())*EY);
+    gb.p = b.p; gb.rotZiel = b.n*SEKTOR; gb.danach = belegt ? 'aus' : 'ein'; gb.phase = 'ausrichten';
+    if (!belegt){ gb.cage = wb[1]; gb.cage.position.x = WBX[1]; }
+    if (!state.gb){ state.gb = true; setVis('bGB', true, apply.gb); }
+    updGB();
+  }
+  const schiebe = (von, nach) => { const c = wb[von]; wb[von] = null; wb[nach] = c; c.userData.wbX = WBX[nach]; updGB(); };
+  gbBtn.li.addEventListener('click', () => { if (!gbRuhe()) return; if (wb[1] && !wb[0]) schiebe(1, 0); else if (wb[2] && !wb[1]) schiebe(2, 1); });
+  gbBtn.re.addEventListener('click', () => { if (!gbRuhe()) return; if (wb[1] && !wb[2]) schiebe(1, 2); else if (wb[0] && !wb[1]) schiebe(0, 1); });
+  gbBtn.holen.addEventListener('click', () => { if (gbRuhe() && !wb[1]) starte(true); });
+  gbBtn.zur.addEventListener('click', () => { if (gbRuhe() && wb[1]) starte(false); });
+  // In alte Position zurückschieben: Rack dreht und hebt/senkt sich automatisch auf Sektor und Ebene, aus denen der mittlere Käfig geholt wurde
+  $('bAlt').addEventListener('click', () => {
+    const c = wb[1], p = c && c.userData.herkunft; if (!gbRuhe() || !p || p.cage || p.ebene > EB0) return;
+    const n0 = Math.round(gRot.rotation.y/SEKTOR); let d = ((3 - p.k - n0) % 10 + 10) % 10; if (d > 5) d -= 10;
+    setHub((EB0 - p.ebene)*EY);
+    gb.p = p; gb.rotZiel = (n0 + d)*SEKTOR; gb.danach = 'ein'; gb.phase = 'ausrichten';
+    gb.cage = c; c.position.x = WBX[1];
+    if (!state.gb){ state.gb = true; setVis('bGB', true, apply.gb); }
+    updGB();
+  });
+  updGB();
+
+  const tmp = new THREE.Vector3();
+  function updateLabels(){
+    if (!state.labels) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    labels.forEach(l => {
+      let vis = true, o = l.obj; while (o){ if (!o.visible){ vis = false; break; } o = o.parent; }
+      if (l.inSockel && state.sockel) vis = false;   // im geschlossenen Sockel verborgen
+      tmp.copy(l.pos); l.obj.localToWorld(tmp);
+      if (dist > 100 && !l.major) vis = false;
+      if (dist < 75 && (tmp.distanceTo(target) > dist*0.75 || tmp.y < target.y - 8)) vis = false;
+      tmp.project(camera);
+      if (!vis || tmp.z > 1 || tmp.z < -1){ l.d.style.display = 'none'; return; }
+      l.d.style.display = ''; l.d.style.left = ((tmp.x + 1)/2*w) + 'px'; l.d.style.top = ((1 - tmp.y)/2*h - 6) + 'px';
+    });
+  }
+
+  let last = performance.now(), tt = 0;
+  resize();
+  (function loop(now){
+    now = now || performance.now(); const dt = Math.min(0.05, (now - last)/1000); last = now; tt += dt;
+    if (!reduce) uebergang.scale.setScalar(1 + 0.15*Math.sin(tt*4));
+    trennT += (trennZiel - trennT)*(reduce ? 1 : 0.06); gUnter.position.y = -1.2*trennT; setStrang(KTOP + (NE-1)*EY - DV - 1.2*trennT); gRad.position.y = -1.8*trennT;
+    if (gb.phase === 'ruhe'){ const d = drehZiel - gRot.rotation.y; gRot.rotation.y = (Math.abs(d) < 0.001 || reduce) ? drehZiel : gRot.rotation.y + Math.sign(d)*Math.min(Math.abs(d), dt*1.2); }   // ein Sektor in etwa 0,5 s
+    hub += (hubZiel - hub)*(reduce ? 1 : 0.05); if (Math.abs(hubZiel - hub) < 0.01) hub = hubZiel;
+    if (gb.phase === 'ausrichten'){
+      const d = gb.rotZiel - gRot.rotation.y; gRot.rotation.y += reduce ? d : d*0.08;
+      if (Math.abs(d) < 0.002 && hub === hubZiel){ gRot.rotation.y = gb.rotZiel; drehZiel = gb.rotZiel;
+        if (gb.danach === 'aus'){ gb.cage = gb.p.cage; gb.t = 0; gb.phase = 'aus'; }
+        else { const c = gb.cage; gb.p.slot.attach(c); c.position.set(AUS_WEG, 0, 0); c.rotation.set(0, 0, 0); gb.p.cage = c; wb[1] = null; gb.t = 1; gb.phase = 'ein'; }
+        updGB(); }
+    } else if (gb.phase === 'aus'){
+      gb.t = Math.min(1, gb.t + (reduce ? 1 : dt*0.4));
+      if (gb.t >= 1){ const c = gb.cage; gGB.attach(c); c.position.set(WBX[1], (EB0-1)*EY - DV, AUS_WEG); c.rotation.set(0, -Math.PI/2, 0); c.userData.wbX = WBX[1]; c.userData.herkunft = gb.p; wb[1] = c; gb.p.cage = null; gb.p = null; gb.cage = null; gb.phase = 'ruhe'; updGB(); }
+    } else if (gb.phase === 'ein'){
+      gb.t = Math.max(0, gb.t - (reduce ? 1 : dt*0.4));
+      if (gb.t <= 0){ gb.p = null; gb.cage = null; gb.phase = 'ruhe'; updGB(); }
+    }
+    gRot.position.y = hub; hubSaeule.visible = hub > 0.05; hubSaeule.scale.y = Math.max(0.01, hub); hubSaeule.position.y = -22 + hub/2; setTele(hub);
+    slots.forEach(s => { const u = s.userData; u.dockT += (u.dockTarget - u.dockT)*0.06; if (Math.abs(u.dockTarget - u.dockT) < 0.002) u.dockT = u.dockTarget; });
+    const cam = camera.position, wp = new THREE.Vector3();
+    mice.forEach(m => {   // durch Säule und Hülse hindurch keine Mäuse zeigen
+      m.getWorldPosition(wp); const dx = wp.x - cam.x, dz = wp.z - cam.z, dd = dx*dx + dz*dz;
+      const t = dd ? -(cam.x*dx + cam.z*dz)/dd : 0; let hidden = false;
+      if (t > 0 && t < 1){ const qx = cam.x + t*dx, qz = cam.z + t*dz, qy = cam.y + t*(wp.y - cam.y); hidden = Math.hypot(qx, qz) < 10.2 && qy - hub > -1 && qy - hub < 36 + (NE-2)*EY; }
+      m.visible = state.maus && !hidden;
+    });
+    if (!reduce) mice.forEach((m, i) => {
+      if (m.userData.drink){ m.userData.head.rotation.z = 0.15 + Math.sin(tt*6 + i)*0.08; return; }
+      const w = m.userData.wander, a = w.a0 + tt*0.35;
+      const px = w.r + Math.sin(a)*2.4, pz = w.z0 + Math.sin(a*1.3)*0.9, maxZ = Math.tan(tH - 0.2)*px - 3.2;
+      m.position.x = Math.min(rOut - 5, Math.max(rIn + 8, px)); m.position.z = Math.max(-maxZ, Math.min(maxZ, pz));
+      m.rotation.y = -Math.atan2(Math.cos(a*1.3)*1.3*0.9, Math.cos(a)*2.4);
+      m.userData.head.rotation.y = Math.sin(tt*2 + i)*0.3;
+    });
+    flows.forEach(f => f.ps.forEach((p, i) => {
+      const on = f.air ? state.luft : state.flow && (!f.nip || (state.kreis && f.nip.parent !== gGB && f.nip.position.x < 0.3 && f.nip.visible && state.maus && f.maus.userData.drink));
+      p.visible = on;
+      if (!on) return;
+      let d = ((tt*f.speed + i*f.total/f.ps.length) % f.total), j = 1; while (j < f.L.length - 1 && f.L[j] < d) j++;
+      const a = f.pts[j-1], b = f.pts[j], seg = f.L[j] - f.L[j-1] || 1; p.position.copy(a).lerp(b, (d - f.L[j-1])/seg);
+    }));
+    if (anim){ anim.k = Math.min(1, anim.k + dt*1.6); const e = anim.k < 0.5 ? 2*anim.k*anim.k : 1 - (-2*anim.k + 2)**2/2;
+      theta = anim.from.t + (anim.to.t - anim.from.t)*e; phi = anim.from.p + (anim.to.p - anim.from.p)*e; dist = anim.from.d + (anim.to.d - anim.from.d)*e; target.copy(anim.from.tg).lerp(anim.to.tg, e); if (anim.k >= 1) anim = null; }
+    syncEbene2();
+    {   // Käfige in den Sektoren: Andocken des vorderen Käfigs, Aus- und Einschieben; leerer Sektor = Abluftklappe zu
+      const dockOff = (1 - slots[F].userData.dockT)*7, eT = gb.t < 0.5 ? 2*gb.t*gb.t : 1 - (-2*gb.t + 2)**2/2;
+      plaetze.forEach(p => {
+        let off = 99;
+        if (p.cage && p.cage.parent === p.slot){ off = (p.k === F ? dockOff : 0) + (gb.p === p && (gb.phase === 'aus' || gb.phase === 'ein') ? eT*AUS_WEG : 0); p.cage.position.x = off; }
+        p.flap.rotation.z = -0.95*Math.max(0, Math.min(1, (2.6 - off)/2.6));
+      });
+      wb.forEach(c => { if (c && c !== gb.cage) c.position.x += (c.userData.wbX - c.position.x)*(reduce ? 1 : 0.08); });   // seitliches Schieben auf dem Workboard
+    }
+    place(); renderer.render(scene, camera); updateLabels();
+    requestAnimationFrame(loop);
+  })();
+}
+</script>
+</body>
+</html>
