@@ -7,4 +7,4 @@
 | `Modelle/ISO-Spin-6e-v1.0.html` | ISO Spin 6e · Version 1.0 – sechs Ebenen, Workboard auf Ebene 4, Glovebox mit einem großen Paar Handschuheingriffe |
 | `Modelle/ISO-Spin-6e-Release-Schleuse.html` | IsoSpin 6 E Release mit Schleuse – ovale Handschuheingriffe, Hole Käfig mit bis zu 3 Koordinaten, Koordinaten A oben/unten, Kalibrieren, Schleuse mit Ausschleusen und Abholung durch zweiten Mitarbeiter, einstellbare Geschwindigkeiten |
 
-Zum Ansehen die HTML-Datei herunterladen und im Browser öffnen (benötigt Internet für three.js von cdnjs).
+Zum Ansehen den Ordner `Modelle` (mit dem Unterordner `lib`) herunterladen und eine HTML-Datei im Browser öffnen. three.js r128 liegt in `Modelle/lib/three.min.js` (MIT-Lizenz, © three.js authors), die Modelle laufen damit auch ohne Internet. Fehlt die Datei, laden sie three.js automatisch von cdnjs.
